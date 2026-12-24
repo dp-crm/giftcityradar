@@ -1,0 +1,8 @@
+.DS_Store
+.env
+*.env
+# Raw exports can hold contact details. Only reviewed JSON belongs in data/.
+*.csv
+*.xls
+*.xlsx
+private/
