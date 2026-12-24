@@ -1,30 +1,45 @@
 # GIFT City Radar
 
-Static website (HTML, CSS and JavaScript) about GIFT City investment products. It is built to be hosted on GitHub Pages, with no build step.
-
-Current state: "coming soon" page only. GitHub Pages is not switched on and no domain is connected.
+Static website about GIFT City investment products, for GitHub Pages. No libraries: `node build.js` writes the finished pages into `docs/`.
 
 ## Folder layout
 
 | Path | Purpose |
 |---|---|
-| `index.html` | Home page, currently "coming soon" |
-| `404.html` | Shown for a wrong address |
-| `assets/css/`, `assets/img/` | Styles and images |
-| `assets/js/config.js` | Public settings |
-| `assets/js/data.js` | Loads a dataset for a page (not used yet) |
-| `data/` | Public JSON exported from Google Sheets |
-| `.nojekyll` | Tells GitHub Pages to serve the files as they are |
+| `site.json` | Site address, operator name, contact email, and `live` |
+| `data/` | Public JSON exported from the Google Sheets. Do not edit by hand |
+| `src/funds.js`, `src/guides.js` | Words for the fund pages and guides |
+| `src/static.js`, `src/home.js` | Fund lists, rates, tools, plain pages and the home page |
+| `src/css/`, `src/js/` | Styles and page behaviour |
+| `docs/` | The finished site. Written by `build.js`, never edited |
+| `apps-script/Export.gs` | Script to paste into the Google Sheet |
+| `scripts/` | Data update and its checks |
 
-New pages go in the top folder, for example `funds.html`.
+`live` is `false` in `site.json`, which keeps search engines away. Set it to `true` on launch day and run `node build.js`.
 
-## How Google Sheets data reaches the site
+## Connect the Google Sheets
 
-1. The Google Sheets stay private.
-2. An export (planned, using Apps Script) copies only the approved columns into JSON files in `data/`.
-3. Pages read those files with `loadData()`.
+The sheets stay private. `Export.gs` hands out only the approved columns, and a GitHub Action rebuilds the site at 1:00 AM India time.
 
-Do not share the working Sheets publicly or link the site to them directly. A visitor could then open every tab, including contact details.
+1. Open the "Gift city Scheme" sheet, then **Extensions > Apps Script**. Delete what is there, paste `apps-script/Export.gs`, and save.
+2. Open **Project Settings > Script Properties**. Add `NAV_SHEET_ID` with the ID of the NAV history sheet (the long text between `/d/` and `/edit` in its address).
+3. Click **Deploy > New deployment > Web app**. Execute as **Me**, access **Anyone**. Allow the permission and copy the web address.
+4. In this repository, open **Settings > Secrets and variables > Actions > New repository secret**. Name it `SHEET_EXPORT_URL` and paste the address.
+5. Open **Actions > Update site from the sheets > Run workflow** to test it.
+
+The update stops and changes nothing if a tab is empty, a count drops by more than 20%, a rate looks impossible, or an email, phone number or sheet ID appears.
+
+Deposit rates appear only when "Source type" in the sheet starts with "Bank's own". A new retail fund joins the list by itself. It gets its own page once its words are added in `src/funds.js`.
+
+## Before launch
+
+- [ ] Operating company, registration and any distributor interest, in `site.json` (`operator`)
+- [ ] Contact email, in `site.json` (`email`)
+- [ ] Chartered accountant reads the tax guide and the tax lines on fund pages
+- [ ] Legal view on the IFSCA advertisement rules for naming funds
+- [ ] Domain bought and connected (below)
+- [ ] Google Sheets connected (above)
+- [ ] `live` set to `true`
 
 ## Connect the domain
 
@@ -42,8 +57,8 @@ GitHub Pages needs a public repository on GitHub Free. A private repository need
 
 1. In this repository, open **Settings > Pages**.
 2. Under **Build and deployment**, choose **Deploy from a branch**.
-3. Choose branch `main` and folder `/ (root)`, then **Save**.
-4. Under **Custom domain**, enter `www.YOUR-DOMAIN`, then **Save**. GitHub adds a file named `CNAME` to this repository. Do not delete it.
+3. Choose branch `main` and folder `/docs`, then **Save**.
+4. Under **Custom domain**, enter `www.YOUR-DOMAIN`, then **Save**. GitHub adds a file named `CNAME` to `docs/`. `build.js` keeps it.
 
 ### 3. Add these DNS records at the registrar
 

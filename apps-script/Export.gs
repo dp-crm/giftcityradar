@@ -1,0 +1,136 @@
+/**
+ * GIFT City Radar: gives the website the approved columns of the private sheets.
+ *
+ * Paste this into the "Gift city Scheme" sheet: Extensions > Apps Script.
+ * Project Settings > Script Properties: add NAV_SHEET_ID (the ID of the NAV history sheet).
+ * Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
+ *
+ * Only what buildExport() returns can be read through the web address. Remarks,
+ * contact names, emails, phone numbers, sheet IDs and non-retail funds never leave the sheet.
+ */
+function doGet() {
+  var book = SpreadsheetApp.getActiveSpreadsheet();
+  var read = function (b, name) {
+    var s = b.getSheetByName(name);
+    return s ? s.getDataRange().getDisplayValues() : [];
+  };
+  var navId = PropertiesService.getScriptProperties().getProperty('NAV_SHEET_ID');
+  var nav = [];
+  if (navId) {
+    // One tab per month, such as "Dec 2026". The last two are enough for the latest NAV.
+    SpreadsheetApp.openById(navId).getSheets()
+      .filter(function (s) { return /^[A-Z][a-z]{2} \d{4}$/.test(s.getName()); })
+      .sort(function (a, b) { return new Date('1 ' + b.getName()) - new Date('1 ' + a.getName()); })
+      .slice(0, 2)
+      .forEach(function (s) { nav = nav.concat(s.getDataRange().getDisplayValues()); });
+  }
+  var out = buildExport({
+    schemes: read(book, 'Investment Schemes'),
+    banks: read(book, 'Banking products'),
+    entities: read(book, 'Fund Management Entities'),
+    insurance: read(book, 'Insurance Products'),
+    usd: read(book, 'US Dollar rate'),
+    nav: nav
+  });
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** Turns raw tab values into the public data. Tested by scripts/test-export.js, so keep it free of Google calls. */
+function buildExport(tabs) {
+  // Reads columns by heading, so moving a column in the sheet does not break the site.
+  var rows = function (values, wanted) {
+    if (!values || !values.length) throw new Error('A tab is missing or empty');
+    var head = values[0].map(function (h) { return String(h).toLowerCase(); });
+    var at = {};
+    Object.keys(wanted).forEach(function (key) {
+      at[key] = head.findIndex(function (h) { return h.indexOf(wanted[key].toLowerCase()) === 0; });
+      if (at[key] < 0) throw new Error('Column not found: ' + wanted[key]);
+    });
+    return values.slice(1).map(function (r) {
+      var o = {};
+      Object.keys(at).forEach(function (key) { o[key] = String(r[at[key]] == null ? '' : r[at[key]]).trim(); });
+      return o;
+    });
+  };
+  // Working notes in brackets, such as "(verify)", stay in the sheet.
+  var tidy = function (s) {
+    s = s.replace(/\s*\((?=[^)]*(per |verify|FAQ|not stated|latest shown|NFO|every business))[^)]*\)/gi, '').trim();
+    return /^not stated/i.test(s) ? '' : s;
+  };
+  var link = function (s) { var m = /https:\/\/[^\s|]+/.exec(s); return m ? m[0] : ''; };
+  var months = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  var iso = function (s) {
+    var m = /(\d{1,2})[- ]([A-Za-z]{3})[a-z]*[- ](\d{4})/.exec(s);
+    if (m) return m[3] + '-' + ('0' + months[m[2].toLowerCase()]).slice(-2) + '-' + ('0' + m[1]).slice(-2);
+    m = /\d{4}-\d{2}-\d{2}/.exec(s);
+    return m ? m[0] : '';
+  };
+
+  // Retail funds only, one entry per fund with its plans inside.
+  var funds = [], byName = {}, planOf = {};
+  rows(tabs.schemes, {
+    name: 'Scheme name', house: 'Fund House', currency: 'Currency', type: 'Type', nri: 'NRI/OCI', resident: 'Residents allowed',
+    min: 'Minimum investment', structure: 'Structure', tax: 'Taxation', site: 'Website link', cost: 'Expense Ratio',
+    source: 'Source / Last verified', exit: 'Exit load', lock: 'Lock-in', redeem: 'Redemption frequency', id: 'Scheme ID'
+  }).forEach(function (r) {
+    if (r.structure !== 'Retail' || !r.name) return;
+    var plan = /direct/i.test(r.name.split(' - ').pop()) ? 'Direct' : /regular|distributor/i.test(r.name.split(' - ').pop()) ? 'Regular' : '';
+    var name = plan ? r.name.replace(/ - [^-]*$/, '') : r.name;
+    var f = byName[name];
+    if (!f) {
+      f = byName[name] = { name: name, house: r.house.replace(/ \((IFSC|GIFT City|GIFT IFSC|PPFAS GIFT)\)$/, ''), currency: '', type: '', nri: '', resident: '',
+        min: 0, minText: '', tax: '', site: '', exit: '', lock: '', redeem: '', source: '', checked: '', plans: [] };
+      funds.push(f);
+    }
+    var put = function (key, value) { if (value && !f[key]) f[key] = value; };
+    put('currency', r.currency); put('type', r.type); put('nri', r.nri); put('resident', r.resident);
+    put('minText', tidy(r.min)); put('tax', tidy(r.tax)); put('site', link(r.site));
+    put('exit', tidy(r.exit)); put('lock', tidy(r.lock)); put('redeem', tidy(r.redeem)); put('source', link(r.source));
+    var m = /USD ([\d,]+)/.exec(r.min);
+    if (m && !f.min) f.min = Number(m[1].replace(/,/g, ''));
+    var seen = iso(r.source.split(/checked/i).pop());
+    if (seen > f.checked) f.checked = seen;
+    var p = { plan: plan, cost: tidy(r.cost), id: r.id };
+    f.plans.push(p);
+    if (r.id) planOf[r.id] = p;
+  });
+
+  // Latest NAV of each retail plan.
+  if (tabs.nav && tabs.nav.length) {
+    rows(tabs.nav, { date: 'Date', nav: 'NAV', source: 'Source link', basis: 'NAV basis', id: 'Scheme ID' }).forEach(function (r) {
+      var p = planOf[r.id], day = iso(r.date), value = Number(r.nav);
+      if (p && day && value > 0 && (!p.navDate || day > p.navDate)) { p.nav = value; p.navDate = day; p.navBasis = r.basis; p.navSource = link(r.source); }
+    });
+  }
+
+  // Deposit rates only where the figures came from the bank itself.
+  var banks = rows(tabs.banks, {
+    bank: 'Bank', t0: '7 days', t1: '1 to <3', t2: '3 to <6', t3: '6 to <9', t4: '9 to <12', t5: '1 to <2', t6: '2 to <3', t7: '3 to 5',
+    asOn: 'Rates as on', source: 'Source address (bank', kind: 'Source type'
+  }).filter(function (r) { return r.bank; });
+  var rated = banks.filter(function (r) { return r.t0 || r.t2 || r.t5; });
+  var deposits = rated.filter(function (r) { return /^bank's own/i.test(r.kind); }).map(function (r) {
+    return { bank: r.bank, asOn: /not stated/i.test(r.asOn) ? '' : iso(r.asOn), read: /read/i.test(r.asOn) ? iso(r.asOn) : '', source: link(r.source),
+      rates: [r.t0, r.t1, r.t2, r.t3, r.t4, r.t5, r.t6, r.t7].map(function (x) {
+        return x ? x.split('-').map(Number).filter(function (n) { return n > 0; }) : [];
+      }) };
+  }).sort(function (a, b) { return a.bank < b.bank ? -1 : 1; });
+
+  var usd = rows(tabs.usd, { d: 'Date', v: 'USD/INR' }).map(function (r) { return [iso(r.d), Number(r.v)]; })
+    .filter(function (r) { return r[0] && r[1] > 0; });
+
+  var insurers = {}, plans = 0;
+  rows(tabs.insurance, { name: 'Insurance scheme', house: 'Company' }).forEach(function (r) {
+    if (r.house) insurers[r.house] = 1;
+    if (r.name && !/^no gift city/i.test(r.name)) plans++;
+  });
+  var managers = rows(tabs.entities, { kind: 'Sub Category' }).filter(function (r) { return /FME/.test(r.kind); }).length;
+
+  return {
+    made: new Date().toISOString().slice(0, 10),
+    counts: { managers: managers, retailFunds: funds.length, banks: banks.filter(function (r) { return !/Securities/.test(r.bank); }).length, banksWithRates: rated.length, insurers: Object.keys(insurers).length, insurancePlans: plans },
+    funds: funds, deposits: deposits, usd: usd
+  };
+}
+
+if (typeof module !== 'undefined') module.exports = { buildExport: buildExport };

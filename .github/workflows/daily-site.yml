@@ -1,0 +1,35 @@
+name: Update site from the sheets
+on:
+  schedule:
+    - cron: '30 19 * * *' # 1:00 AM in India, after the nightly NAV run
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: daily-site
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/test-export.js
+      - run: node scripts/update-data.js
+        env:
+          SHEET_EXPORT_URL: ${{ secrets.SHEET_EXPORT_URL }}
+      - run: node build.js
+      - name: Save and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git commit -m "Site data $(date -u +%F)"
+          git pull --rebase -q
+          git push
+          # A push made by an Action does not start a Pages build by itself
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "Pages is not switched on yet"

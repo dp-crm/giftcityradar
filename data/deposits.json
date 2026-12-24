@@ -1,0 +1,15 @@
+[
+{"bank":"Axis Bank","asOn":"2026-11-23","read":"","source":"https://www.axis.bank.in/docs/default-source/default-document-library/term_deposit_rates.pdf?sfvrsn=3fad3b84_31","rates":[[3.3],[3.65,3.95],[4.4],[4.6],[4.75],[4.9],[4.8],[3.65,4.8]]},
+{"bank":"Bank of Baroda","asOn":"2026-12-18","read":"","source":"https://ifsc.bankofbaroda.bank.in/rates-and-charges/interest-rates","rates":[[3.75],[4.3,4.6],[4.75,4.9],[4.95],[5.3],[5,5.6],[4.7],[4.5]]},
+{"bank":"Bank of India","asOn":"2026-06-15","read":"","source":"https://bankofindia.bank.in/ibu_interest_rate","rates":[[3.45],[3.95],[4],[4.15],[4.35],[4.1],[4.4],[4.1]]},
+{"bank":"Central Bank of India","asOn":"2026-06-29","read":"","source":"https://centralbank.bank.in/themes/cbi/images/CBI_IBU_GIFT_City_Interest_Rates.pdf","rates":[[3.5],[3.9],[4.05],[4.15],[4.25],[4.2],[4.2],[3.7]]},
+{"bank":"Federal Bank","asOn":"2026-10-15","read":"","source":"https://www.federal.bank.in/documents/d/guest/ibu-gift-city-retail-fixed-deposit-interest-rates-w-e-f-15-10-2026","rates":[[3.45,3.5],[3.9,4.1],[4.3],[4.5],[4.6],[4.35,4.75],[4.25],[4.1]]},
+{"bank":"HDFC Bank","asOn":"2026-12-18","read":"","source":"https://www.hdfcgiftcity.bank.in/content/dam/hdfc-bank-offshore-sites/gc/en/home-page/pdfs/offshore-deposit-interest-rates.pdf","rates":[[3.35],[4.1,4.45],[4.6],[5.05],[5.15],[5.25,5.3],[4.8],[4.75,4.8]]},
+{"bank":"HSBC","asOn":"","read":"2026-12-23","source":"https://www.hsbc.co.in/gift-city/products/gift-city-account/","rates":[[3],[2.95,3],[2.85,2.9],[2.55,3.3],[2.55],[4.25],[2.25],[]]},
+{"bank":"ICICI Bank","asOn":"2026-12-21","read":"","source":"https://www.giftcity.icici.bank.in/nri-banking/fixed-deposit/fd-interest-rates","rates":[[3.9],[4.1],[4.6],[4.9],[5.05],[4.7,5.05],[4.3],[4.3]]},
+{"bank":"IDBI Bank","asOn":"","read":"2026-12-24","source":"https://www.idbi.bank.in/ibu/interest-rates.aspx","rates":[[3.7],[4.15,4.5],[4.9],[4.9],[5.4],[5.3,5.4],[4.95],[4.9]]},
+{"bank":"IDFC First Bank","asOn":"2026-10-01","read":"","source":"https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/interest-rate/interest-rates-on-gift-city-deposits-wef-01-October-2026.pdf","rates":[[3.75],[4,4.25],[4.5],[4.75],[4.75],[5.25],[5.5],[5.5]]},
+{"bank":"Indian Bank","asOn":"2026-08-01","read":"","source":"https://indianbank.bank.in/documents/d/guest/deposit-rates-ibu-may_2026-1-","rates":[[3.63,3.68],[3.75,3.92],[4.17],[4.32],[4.61],[4.2],[4.5],[]]},
+{"bank":"Punjab National Bank","asOn":"2026-10-01","read":"","source":"https://www.pnb.bank.in/pnb-giftcity-InterestRate.aspx","rates":[[3.5],[3.65],[4.2],[4.65],[4.9],[],[],[]]},
+{"bank":"RBL Bank","asOn":"2026-09-01","read":"","source":"https://www.rbl.bank.in/gift-city","rates":[[3.25],[3.6],[4],[4.05],[4.05],[4.25],[4],[4]]}
+]
