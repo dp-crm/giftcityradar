@@ -10,9 +10,76 @@ const on = (form, f) => { form.addEventListener('input', f); form.addEventListen
 const dot = (plot, el, i, V) => { const lo = +plot.dataset.lo, hi = +plot.dataset.hi; el.style.left = i / (V.length - 1) * 100 + '%'; el.style.top = (hi - V[i][1]) / (hi - lo) * 100 + '%'; };
 const grow = (r, years, times) => (1 + r / 100 / times) ** (times * years);
 
+// Header, search, theme and page buttons. Runs once.
+const H = document.documentElement, keep = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} }, saved = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const toast = t => { const b = $('toast'); b.textContent = t; b.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { b.hidden = true; }, 3500); };
+const phone = () => H.classList.contains('mm');
+const picks = () => { try { return JSON.parse(saved('gcrCmp') || '[]').slice(0, 3); } catch { return []; } };
+function who(w) { if (w) H.dataset.who = w; else delete H.dataset.who; keep('gcrWho', w || null); marks(); dispatchEvent(new CustomEvent('who')); }
+function marks() { for (const b of all('.plan [data-who]')) b.setAttribute('aria-pressed', b.dataset.who == H.dataset.who); for (const b of all('[data-cmp]')) { const on = picks().includes(b.dataset.cmp); b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? 'Added' : 'Compare'; } }
+function shell() {
+  const tabs = $('tabs'), menuB = $('menuBtn'), close = () => { for (const g of all('.ng', tabs)) { g.classList.remove('open'); g.querySelector('.ngb').setAttribute('aria-expanded', 'false'); } };
+  const menu = on => { tabs.classList.toggle('open', on); menuB.classList.toggle('on', on); menuB.setAttribute('aria-expanded', on); menuB.setAttribute('aria-label', on ? 'Close menu' : 'Open menu'); if (!on) close(); };
+  const open = g => { close(); g.classList.add('open'); const b = g.querySelector('.ngb'), p = g.querySelector('.ngp'), r = b.getBoundingClientRect(); b.setAttribute('aria-expanded', 'true'); if (phone()) return; p.style.top = Math.round(r.bottom) + 'px'; p.style.left = Math.round(Math.max(8, Math.min(r.left - 10, innerWidth - p.offsetWidth - 8))) + 'px'; };
+  for (const g of all('.ng', tabs)) {
+    const hover = () => matchMedia('(hover:hover)').matches && !phone(); let at = 0;
+    g.addEventListener('mouseenter', () => { if (hover()) { at = Date.now(); open(g); } }); g.addEventListener('mouseleave', () => { if (hover()) close(); });
+    g.querySelector('.ngb').addEventListener('click', () => { if (g.classList.contains('open') && Date.now() - at > 400) close(); else open(g); });
+  }
+  menuB.addEventListener('click', () => menu(!tabs.classList.contains('open')));
+  document.addEventListener('click', e => { if (!e.target.closest('#tabs,#menuBtn')) menu(false); else if (e.target.closest('#tabs a')) menu(false); if (!e.target.closest('.hdr-search')) hide(); });
+  document.addEventListener('keydown', e => { if (e.key == 'Escape') { if (tabs.classList.contains('open')) menuB.focus(); menu(false); hide(); } });
+  addEventListener('scroll', () => { if (!phone()) close(); $('toTop').classList.toggle('on', scrollY > 900); $('toTop').style.display = scrollY > 900 ? 'flex' : 'none'; }, { passive: true });
+  $('toTop').addEventListener('click', () => scrollTo({ top: 0 }));
+  $('themeBtn').addEventListener('click', () => { H.dataset.theme = H.dataset.theme == 'dark' ? 'light' : 'dark'; keep('gcrTheme', H.dataset.theme); });
+  const tick = $('tick'), pause = () => tick.setAttribute('aria-pressed', tick.classList.toggle('pz')); tick.addEventListener('click', pause); tick.addEventListener('keydown', e => { if (e.key == 'Enter' || e.key == ' ') { e.preventDefault(); pause(); } });
+
+  // Search
+  const q = $('topq'), dd = $('dd'), root = $('logo').getAttribute('href').replace(/#.*/, ''), base = document.querySelector('link[rel=stylesheet]').getAttribute('href').replace(/assets\/css.*/, ''); let list, sel = -1;
+  function hide() { dd.hidden = true; q.setAttribute('aria-expanded', 'false'); sel = -1; }
+  const find = async () => {
+    const t = q.value.trim().toLowerCase(); if (t.length < 2) return hide();
+    list ??= fetch(base + 'assets/search.json').then(r => r.json()); let L; try { L = await list; } catch { list = null; return; } if (q.value.trim().toLowerCase() != t) return;
+    const hit = L.filter(x => t.split(/\s+/).every(w => x[1].toLowerCase().includes(w))).sort((a, b) => a[1].toLowerCase().indexOf(t) - b[1].toLowerCase().indexOf(t)).slice(0, 8);
+    dd.replaceChildren(...hit.map(([u, n, k]) => { const a = document.createElement('a'), s = document.createElement('small'); a.href = window.pageLink ? pageLink(u) : root + u; a.role = 'option'; a.textContent = n; s.textContent = k; a.append(s); return a; }));
+    if (!hit.length) { const p = document.createElement('p'); p.textContent = 'Nothing matches. Try a fund house or a bank name.'; dd.append(p); } sel = -1; dd.hidden = false; q.setAttribute('aria-expanded', 'true');
+  };
+  q.addEventListener('input', find); q.addEventListener('focus', find); dd.addEventListener('click', () => { q.value = ''; hide(); });
+  q.addEventListener('keydown', e => { const a = all('a', dd); if (!a.length || dd.hidden) return; if (e.key == 'ArrowDown' || e.key == 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key == 'ArrowDown' ? 1 : -1) + a.length) % a.length; a.forEach((x, i) => x.classList.toggle('on', i == sel)); } if (e.key == 'Enter') (a[sel] || a[0]).click(); });
+
+  document.addEventListener('click', async e => {
+    const w = e.target.closest('[data-who]'); if (w && w != H) who(w.closest('.plan') && H.dataset.who == w.dataset.who ? '' : w.dataset.who);
+    const c = e.target.closest('[data-cmp]'); if (c) { let l = picks(), n = c.dataset.cmp; if (l.includes(n)) l = l.filter(x => x != n); else if (l.length > 2) return toast('You can compare up to three funds. Clear one on the Compare page first.'); else l.push(n); keep('gcrCmp', JSON.stringify(l)); marks(); toast(l.includes(n) ? `Added. ${l.length} of 3 funds on the Compare page.` : 'Removed from Compare.'); }
+    const o = e.target.closest('[data-openall]'); if (o) { const d = all('.acc'), on = d.some(x => !x.open); d.forEach(x => { x.open = on; }); o.textContent = on ? 'Close all' : 'Open all'; }
+    const s = e.target.closest('[data-share]'); if (!s) return; const k = s.dataset.share, u = location.href;
+    if (k == 'wa') s.href = 'https://wa.me/?text=' + encodeURIComponent(document.title + '\n' + u);
+    if (k == 'pdf') { all('.acc').forEach(x => { x.open = true; }); print(); }
+    if (k == 'link') { try { if (navigator.share && phone()) await navigator.share({ title: document.title, url: u }); else { await navigator.clipboard.writeText(u); toast('Link copied.'); } } catch (x) { if (x.name != 'AbortError') toast('Could not copy. Copy the address from the browser bar.'); } }
+  });
+  marks();
+}
+let off = [];
+const when = f => { addEventListener('who', f); off.push(f); };
+
 function start() {
-  // Home: the two buttons mark the matching column
-  for (const a of all('.hero [data-who]')) a.addEventListener('click', () => { all('.cmp')[0].dataset.who = a.dataset.who; });
+off.forEach(f => removeEventListener('who', f)); off = []; marks();
+
+  if ($('faqL')) {
+    const show = k => { for (const b of all('[data-lt]')) b.setAttribute('aria-pressed', b.dataset.lt == k); for (const d of all('[data-lq]')) d.hidden = d.dataset.lq != k; };
+    for (const b of all('[data-lt]')) b.addEventListener('click', () => show(b.dataset.lt));
+    $('faqAll').addEventListener('click', e => { const d = all('[data-lq]:not([hidden]) details'), on = d.some(x => !x.open); d.forEach(x => { x.open = on; }); e.target.textContent = on ? 'Close all' : 'Expand all'; });
+  }
+
+  if ($('cmpd')) {
+    const D = read('cmpd'), S = [1, 2, 3].map(i => $('c' + i)), draw = () => {
+      const F = S.map(s => D.funds.find(f => f.n == s.value)).filter((f, i, a) => f && a.indexOf(f) == i), out = $('cmpout'); keep('gcrCmp', JSON.stringify(F.map(f => f.n)));
+      if (!F.length) { out.innerHTML = '<p class="none">Choose a fund to begin.</p>'; return; }
+      const T = document.createElement('table'), put = (r, t, h, u) => { const c = document.createElement(h ? 'th' : 'td'); if (u) { const a = document.createElement('a'); a.href = window.pageLink ? pageLink(u) : '../' + u; a.textContent = t; c.append(a); } else c.textContent = t || 'Not stated'; if (!t) c.className = 'no'; else c.classList.add('pre'); r.append(c); };
+      const h = T.createTHead().insertRow(); put(h, 'Fact', 1); F.forEach(f => put(h, f.l, 1, f.u)); const B = T.createTBody(); D.rows.forEach((n, i) => { const r = B.insertRow(); put(r, n, 1); F.forEach(f => put(r, f.v[i])); });
+      const w = document.createElement('div'); w.className = 'tw cmt'; w.tabIndex = 0; w.append(T); out.replaceChildren(w);
+    };
+    picks().forEach((n, i) => { S[i].value = n; }); S.forEach(s => s.addEventListener('change', draw)); $('cclear').addEventListener('click', () => { S.forEach(s => { s.value = ''; }); draw(); }); draw();
+  }
 
   if ($('hometool')) {
     const V = read('usd'), n = V.length - 1, plot = $('hc'), show = () => {
@@ -25,6 +92,7 @@ function start() {
 
   if ($('fundfilter')) {
     const rows = all('#fundlist tbody tr');
+    const mine = () => { $('live').value = H.dataset.who || ''; $('live').dispatchEvent(new Event('change', { bubbles: true })); }; when(mine); if (H.dataset.who) $('live').value = H.dataset.who;
     on($('fundfilter'), () => {
       const q = $('q').value.trim().toLowerCase(), who = $('live').value, kind = $('kind').value, max = +$('min').value; let n = 0;
       for (const r of rows) {
@@ -38,7 +106,7 @@ function start() {
   if ($('fdlist')) {
     const body = $('fdlist').tBodies[0], first = [...body.rows], show = () => {
       const t = $('term').value;
-      all('#fdlist [data-t]').forEach(c => c.classList.toggle('on', c.dataset.t == t));
+      all('#fdlist [data-t]').forEach(c => c.classList.toggle('on', c.dataset.t == t)); { const c = document.querySelector(`#fdlist thead [data-t="${t}"]`), w = c.closest('.tw'); if (w) w.scrollLeft = c.offsetLeft - document.querySelector('#fdlist th').offsetWidth - 8; }
       const v = r => +r.querySelector(`[data-t="${t}"]`).dataset.v;
       body.append(...($('order').value == 'hi' ? [...first].sort((a, b) => v(b) - v(a)) : first));
     };
@@ -80,6 +148,7 @@ function start() {
   if ($('lad')) {
     const B = read('banks'), plans = { nri: [['Every 3 months for a year', [3, 6, 9, 12]], ['Every 6 months for 2 years', [6, 12, 18, 24]], ['Every year for 3 years', [12, 24, 36]], ['Every year for 5 years', [12, 24, 36, 48, 60]]], res: [['Every month for 5 months', [1, 2, 3, 4, 5]], ['At 1, 3 and 5 months', [1, 3, 5]]] };
     const slot = m => m < 1 ? 0 : m < 3 ? 1 : m < 6 ? 2 : m < 9 ? 3 : m < 12 ? 4 : m < 24 ? 5 : m < 36 ? 6 : 7, term = m => m % 12 ? `${m} month${m > 1 ? 's' : ''}` : m == 12 ? '1 year' : m / 12 + ' years';
+    if (H.dataset.who) $('lw').value = H.dataset.who; when(() => { if (H.dataset.who) { $('lw').value = H.dataset.who; $('lw').dispatchEvent(new Event('change', { bubbles: true })); } });
     const fill = () => { $('ls').innerHTML = plans[$('lw').value].map((p, i) => `<option value="${i}">${p[0]}</option>`).join(''); };
     $('lw').addEventListener('change', fill); fill();
     const final = (a, r, m) => m <= 12 ? a * (1 + r / 100 * m / 12) : a * grow(r, m / 12, 2);
@@ -95,7 +164,5 @@ function start() {
     });
   }
 }
-document.querySelector('.menu div').addEventListener('click', () => { document.querySelector('.menu').open = false; });
-document.addEventListener('keydown', e => { if (e.key == 'Escape') document.querySelector('.menu').open = false; });
-start(); window.startPage = start;
+shell(); start(); window.startPage = start;
 }

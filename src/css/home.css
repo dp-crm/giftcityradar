@@ -1,11 +1,13 @@
-/* Home page: opening flight */
-.hero .btn:hover{background:var(--ivory);border-color:var(--ivory);color:var(--navy)}.hero :focus-visible{outline-color:var(--gold)}
-.hero{color:var(--white);position:relative;height:calc(100svh - 4.5rem);min-height:35rem;max-height:54rem;overflow:hidden;background:#07111c;isolation:isolate}
+/* Home page: opening flight. Always navy at night, in both themes. */
+.hero{--headline:#fff;--muted:#ffffffe0;--ink:#fff;--accent:#c5a568;--brand-green:#d8bd86;--bright:#d8bd86;color:#fff;position:relative;margin-inline:calc(50% - 50vw);width:100vw;height:calc(100svh - 137px);min-height:540px;max-height:860px;overflow:hidden;background:#07111c;isolation:isolate}
+html.mm .hero{height:calc(100svh - 215px);min-height:520px}
+.hw{width:100%;max-width:1760px;margin:0 auto;padding-inline:max(16px,min(52px,4vw))}@media(min-width:1100px){.hw{padding-inline:52px}}
 #zoom,.pic{position:absolute;inset:0;width:100%;height:100%}.pic{object-fit:cover;object-position:50% 100%;opacity:0}.poster .pic{opacity:1}
-.say{position:relative;z-index:3;padding-top:clamp(2rem,6.5vh,4.5rem);transition:opacity .8s}.say h1{max-width:43.75rem}.say .lead{margin-top:var(--s4);color:#ffffffe0}.go{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:var(--s6)}
-.flying .say{opacity:0;visibility:hidden;transition:none}
-#place{position:absolute;z-index:3;inset:calc(50% + 2.75rem) 0 auto;text-align:center;color:var(--white);font:600 var(--t-hero)/1.15 var(--head);letter-spacing:-1px;text-shadow:0 0 .25rem #07111c99,0 0 1.5rem #07111c,0 0 3rem #07111c;pointer-events:none}#place[data-sub]::after{content:attr(data-sub);display:block;font:500 var(--t-lg)/1.6 var(--text);letter-spacing:0}
+html body .hero .say{position:relative;z-index:3;padding-top:clamp(20px,5vh,56px);transition:opacity .8s}html body .hero .hero-p{color:#ffffffe0;max-width:620px}.hero .hgr{color:#d8bd86}.hero .htag{color:#fff!important}
+html body .hero .cta{display:flex;gap:10px;flex-wrap:wrap}html body .hero .cta .btn{flex:1 1 150px;min-height:48px;white-space:nowrap}
+html body .hero .btn-p{background:linear-gradient(180deg,#d8bd86,#c5a568)!important;border-color:#c5a568!important;color:#10243a!important}html body .hero .btn-g,html body .hero .foot .btn{background:#10243ae6!important;border-color:#c5a568!important;color:#fff!important}
+.flying .say{opacity:0;visibility:hidden;transition:none!important}
+#place{position:absolute;z-index:3;inset:calc(50% + 44px) 0 auto;text-align:center;color:#fff;font:500 var(--fs-hero)/1.15 var(--font-editorial);text-shadow:0 0 4px #07111c99,0 0 24px #07111c,0 0 48px #07111c;pointer-events:none}#place[data-sub]::after{content:attr(data-sub);display:block;font:500 17px/1.6 var(--font-body)}
 #place.in{animation:pl .5s}@keyframes pl{from{opacity:0}}
-.pin{position:absolute;z-index:3;left:50%;top:50%;width:3rem;height:3rem;margin:-1.5rem;border:2px solid var(--white);border-radius:50%;opacity:0;transition:opacity .4s;pointer-events:none}.pin::after{content:"";position:absolute;inset:calc(50% - .375rem);border-radius:50%;background:var(--gold)}.flying .pin{opacity:1}.flying:has(#place:empty) .pin,.nopin .pin{opacity:0}
-.foot{position:absolute;z-index:4;inset:auto 0 var(--s4)}.foot .w{display:flex;align-items:end;justify-content:end;gap:var(--s4)}.foot p{color:var(--white);text-shadow:0 0 .375rem #07111c,0 0 .125rem #07111c;max-width:22rem}.foot button{color:var(--navy);flex:none;min-height:2.75rem;padding:0 var(--s4);border:1px solid var(--line);border-radius:.5rem;background:var(--white);font:600 var(--t-btn)/1.2 var(--text)}.foot button:hover{background:var(--navy);color:var(--white)}
-#again,.flying #skip{display:block}#skip,.flying #again{display:none}
+.pin{position:absolute;z-index:3;left:50%;top:50%;width:48px;height:48px;margin:-24px;border:2px solid #fff;border-radius:50%;opacity:0;transition:opacity .4s;pointer-events:none}.pin::after{content:"";position:absolute;inset:calc(50% - 6px);border-radius:50%;background:#c5a568}.flying .pin{opacity:1}.flying:has(#place:empty) .pin,.nopin .pin{opacity:0}
+.foot{position:absolute;z-index:4;inset:auto 0 16px}.foot .hw{display:flex;justify-content:end}#again,.flying #skip{display:inline-flex}#skip,.flying #again{display:none}

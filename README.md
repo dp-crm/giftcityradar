@@ -9,8 +9,9 @@ Static website about GIFT City investment products, for GitHub Pages. No librari
 | `site.json` | Site address, operator name, contact email, and `live` |
 | `data/` | Public JSON exported from the Google Sheets. Do not edit by hand |
 | `src/funds.js`, `src/guides.js` | Words for the fund pages and guides |
-| `src/static.js`, `src/home.js` | Fund lists, rates, tools, plain pages and the home page |
-| `src/css/`, `src/js/` | Styles and page behaviour |
+| `src/static.js`, `src/home.js`, `src/extra.js` | Lists, rates, tools and plain pages; the home page; Compare, Fund houses and Glossary |
+| `src/css/base.css` | The SIF Radar design in navy and gold. `site.css` and `home.css` add what is special here |
+| `src/js/` | Page behaviour |
 | `docs/` | The finished site. Written by `build.js`, never edited |
 | `apps-script/Export.gs` | Script to paste into the Google Sheet |
 | `scripts/` | Data update and its checks |
