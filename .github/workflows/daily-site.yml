@@ -16,6 +16,7 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/test-export.js
+      - run: node scripts/test-returns.js
       - run: node scripts/update-data.js
         env:
           SHEET_EXPORT_URL: ${{ secrets.SHEET_EXPORT_URL }}

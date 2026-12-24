@@ -31,6 +31,25 @@ The update stops and changes nothing if a tab is empty, a count drops by more th
 
 Deposit rates appear only when "Source type" in the sheet starts with "Bank's own". A new retail fund joins the list by itself. It gets its own page once its words are added in `src/funds.js`.
 
+## Calculate returns and ranks in the sheet
+
+`apps-script/Returns.gs` fills the "Return and ranking" sheet every night. These figures stay in the sheet and are not shown on the site.
+
+1. In the same Apps Script project, click **+ > Script**, name it `Returns`, paste `apps-script/Returns.gs`, and save.
+2. In **Project Settings > Script Properties**, add `RETURN_SHEET_ID` with the ID of the "Return and ranking" sheet.
+3. Choose `setUpDailyReturns` at the top, click **Run**, and allow the permission. It fills the sheet once and sets the nightly run.
+
+Rules used: returns over one year are per year. Rolling return is the average of every such period on record, with at least five needed. India-focused and global funds are ranked apart, and groups of fewer than four are not ranked.
+
+## What runs when (India time)
+
+| Time | Job | Where |
+|---|---|---|
+| 11:13 PM daily | NAVs and the RBI dollar rate go into the sheets | Claude scheduled task |
+| About 12:20 AM daily | Returns and ranks | Apps Script |
+| About 1:00 AM daily | Site data and pages | GitHub Action |
+| Monday 2:17 PM | Bank deposit rates | Claude scheduled task |
+
 ## Before launch
 
 - [ ] Operating company, registration and any distributor interest, in `site.json` (`operator`)
