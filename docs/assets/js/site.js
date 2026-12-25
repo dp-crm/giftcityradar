@@ -163,6 +163,36 @@ off.forEach(f => removeEventListener('who', f)); off = []; marks();
       $('ladsay').textContent = `The first ${usd(part)} becomes free after ${term(months[0])}. The ladder earns ${usd(got)} by the end if you spend each part when it matures. Keeping it all for ${term(last)} would earn ${usd(final(a, rs[rs.length - 1], last) - a)}.`;
     });
   }
+  if ($('oft')) on($('oft').querySelector('form'), () => {
+    const a = val('oi', 1), v = val('ov', 0), m = +$('om').value, s = val('or', 0, 50), l = val('ol', 0, 50); $('omv').textContent = m;
+    if (!(a > 0) || isNaN(v) || isNaN(s) || isNaN(l)) { $('oftout').innerHTML = ''; $('oftsay').textContent = 'Fill in every box to see the tax.'; return; }
+    const g = Math.max(0, v - a), S = g * s / 100, L = g * l / 100, late = m > 24;
+    $('oftout').innerHTML = row('Your gain', usd(v - a)) + row('Tax if you leave today', usd(late ? L : S), late ? 'Held for more than 24 months' : 'Held for 24 months or less') + row('You receive today', usd(v - (late ? L : S)), '', 1) + (late ? '' : row('After month 24, at the same value', usd(v - L), `Tax ${usd(L)}`, 1));
+    $('oftsay').textContent = !g ? 'There is no gain, so there is no tax to pay on it.' : late ? `You are past the 24-month line. Leaving earlier could have cost ${usd(S - L)} more.` : `Leaving now could cost ${usd(S - L)} more tax than leaving after month 24. That is ${25 - m} more month${m == 24 ? '' : 's'}.`;
+  });
+
+  if ($('ret')) {
+    const D = read('retd'), min = () => { const f = D.f[$('rf').value]; $('ra-h').textContent = `This fund’s minimum is USD ${f.m.toLocaleString('en-US')}`; }; $('rf').addEventListener('change', min); min();
+    on($('ret').querySelector('form'), () => {
+      const f = D.f[$('rf').value], a = val('ra', 1), m = val('rm', 1, 240), g = val('rg', -50, 30), x = val('rx', -20, 20);
+      if (![a, m, g, x].every(Number.isFinite)) { $('retout').innerHTML = ''; $('retsay').textContent = 'Fill in every box to see the result. The yearly change can be from −50 to 30.'; return; }
+      const end = a * (1 + g / 100) ** (m / 12), p = (f.x.find(y => m * 365 / 12 <= y[0]) || [0, 0])[1], cut = end * p / 100, tax = f.o ? Math.max(0, end - a) * (m > 24 ? D.L : D.S) / 100 : 0, got = end - cut - tax, fx = D.fx * (1 + x / 100) ** (m / 12);
+      $('retout').innerHTML = row('Value before charges', usd(end), `${usd(end - a)} change`) + row('Exit charge', usd(cut), p ? `${p}% at this stage` : 'None at this stage') + row('Tax inside the fund', f.o ? usd(tax) : 'Not included', f.o ? (m > 24 ? '14.95% of the gain' : '42.74% of the gain') : 'Ask the fund house') + row('You receive', usd(got), '', 1) + row('In rupees', inr(got * fx), `At ₹${fx.toFixed(2)} for one dollar. You put in ${inr(a * D.fx)}`, 1);
+      $('retsay').textContent = `${got < a ? `You would get back ${usd(a - got)} less than you put in.` : `Of ${usd(end - a)} the fund gained, ${usd(got - a)} reaches you.`}${f.o && m <= 24 && g > 0 ? ' Past 24 months the tax rate on the gain is much lower.' : ''}`;
+    });
+  }
+
+  if ($('cii')) {
+    const D = read('ciid'), base = document.querySelector('link[rel=stylesheet]').getAttribute('href').replace(/assets\/css.*/, ''), link = u => window.pageLink ? pageLink(u) : base + u;
+    const notes = { gulf: 'Most Gulf countries do not tax personal investment income today, so Indian tax is usually the only one to check.', uk: 'The UK may tax income that India exempts. Ask a tax adviser there.', sg: 'Ask a Singapore tax adviser how income from India is treated for you.', us: 'The US taxes your worldwide income and has strict PFIC rules for foreign funds. Speak to a US tax adviser before you buy any fund.', ca: 'Canada taxes worldwide income and asks for foreign assets to be reported. Speak to an adviser there first.', au: 'Australia may tax income that India exempts. Ask a tax adviser there.', other: 'Ask the bank or fund house if it accepts your country, and an adviser there about tax.' };
+    if (H.dataset.who) $('cw').value = H.dataset.who; when(() => { if (H.dataset.who) { $('cw').value = H.dataset.who; $('cw').dispatchEvent(new Event('change', { bubbles: true })); } });
+    on($('cii').querySelector('form'), () => {
+      const w = $('cw').value, at = $('cc').value, r = w == 'res'; $('cc').closest('.f').hidden = r;
+      const no = f => !r && (D.bar[f[0]] || []).includes(at), L = D.f.filter(f => (r ? f[3] : f[2]) && !no(f)), X = D.f.filter(f => (r ? f[3] : f[2]) && no(f));
+      const li = f => `<li><a href="${link(`fund/${f[0]}/`)}">${f[1].replace(/&/g, '&amp;')}</a>, ${f[4] ? 'global' : 'India-focused'}, from ${usd(f[5])}</li>`;
+      $('ciiout').innerHTML = `<p class="verdict">${r ? 'You can use short dollar deposits, global funds and some insurance plans.' : 'You can use dollar deposits, the funds below and some insurance plans.'}</p><div class="elig"><h3>Deposits</h3><p>${r ? 'Only below 180 days, and only at banks that accept residents.' : w == 'nri' ? 'From 7 days to 5 years, and longer at a few banks.' : 'Most banks we read accept OCIs. Some also accept other foreign citizens.'} <a href="${link('fd-rates/')}">See the rates</a></p><h3>${L.length} funds we have checked in full</h3><ul class="b">${L.map(li).join('')}</ul>${w == 'oci' ? '<p>These name NRIs. Ask each fund house to confirm for an OCI or a foreign citizen.</p>' : ''}${X.length ? `<p>Not open where you live: ${X.map(f => f[1]).join(', ')}.</p>` : ''}<h3>Tax and limits</h3><p>${r ? 'You can send up to USD 250,000 in a financial year. Above ₹10 lakh, your bank collects 20% TCS, which you adjust in your return.' : notes[at]}</p></div>`;
+    });
+  }
 }
 shell(); start(); window.startPage = start;
 }
