@@ -1,0 +1,7 @@
+[
+{"bank":"Canara Bank","asOn":"","read":"2026-11-25","source":"","private":true,"rates":[[3.7],[3.85],[4.05],[4.7],[5.05],[5.05],[4.5],[4.6]]},
+{"bank":"IndusInd Bank","asOn":"2026-10-12","read":"","source":"","private":true,"rates":[[3.8],[4.1,4.3],[4.5,4.8],[4.9,4.95],[5.1,5.15],[5.3],[5.5],[5.5]]},
+{"bank":"Kotak Mahindra Bank","asOn":"2026-11-16","read":"","source":"","private":true,"rates":[[3.75],[3.75,4.15],[4.6,4.75],[4.8],[5],[5.25],[5],[4.5,4.85]]},
+{"bank":"State Bank of India","asOn":"2026-11-17","read":"","source":"","private":true,"rates":[[3.6],[3.7,4.4],[4.5],[4.65],[5],[5],[4.75],[4.25]]},
+{"bank":"Yes Bank","asOn":"2026-10-31","read":"","source":"","private":true,"rates":[[3.55,3.75],[4,4.25],[4.6],[4.8],[5],[5.1,5.5],[4.8],[5]]}
+]

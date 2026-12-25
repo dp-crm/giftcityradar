@@ -10,7 +10,7 @@ const tabs = {
   nav: [['Scheme name', 'Date', 'NAV', 'Currency', 'Source link', 'Last verified', 'NAV type / note', 'Class / plan', 'NAV basis (x)', 'Fund house', 'Scheme ID'],
     ['One', '22-Dec-2026', '10.5', 'USD', '', '', '', '', 'Single NAV', '', 'GC-1'], ['One', '03-Dec-2026', '9', 'USD', '', '', '', '', 'Single NAV', '', 'GC-1']],
   banks: [['Bank', 'USD Savings rate', '7 days to <1 month', '1 to <3 months', '3 to <6 months', '6 to <9 months', '9 to <12 months', '1 to <2 years', '2 to <3 years', '3 to 5 years', 'Currency', 'Rates as on', 'Source address (bank site)', 'Source address (other public source)', 'Source type', 'Remarks'],
-    ['Own', '', '3', '4.1-4.5', '4', '', '', '', '', '', 'USD', '1-Dec-2026', 'https://b.example/', '', "Bank's own site", 'x'], ['Copied', '', '3', '4', '4', '', '', '', '', '', 'USD', '1-Dec-2026', '', '', 'Belong (fintech)', 'x']],
+    ['Own', '', '3', '4.1-4.5', '4', '', '', '', '', '', 'USD', '1-Dec-2026', 'https://b.example/', '', "Bank's own site", 'x'], ['Copied', '', '3', '4', '4', '', '', '', '', '', 'USD', '1-Dec-2026', '', '', 'Other website', 'x']],
   entities: [['S.No', 'Entity Name', 'Category', 'Sub Category'], ['1', 'A', 'x', 'Registered FME (Retail)'], ['2', 'B', 'x', 'Category II AIF']],
   insurance: [['Insurance scheme', 'Company'], ['Plan', 'C'], ['No GIFT City product published', 'D']],
   usd: [['Date', 'USD/INR RBI'], ['2026-12-24', '92.8311']]

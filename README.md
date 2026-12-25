@@ -30,7 +30,7 @@ The sheets stay private. `Export.gs` hands out only the approved columns, and a 
 
 The update stops and changes nothing if a tab is empty, a count drops by more than 20%, a rate looks impossible, or an email, phone number or sheet ID appears.
 
-Deposit rates appear only when "Source type" in the sheet starts with "Bank's own". A new retail fund joins the list by itself. It gets its own page once its words are added in `src/funds.js`.
+Deposit rates come from two places: sheet rows whose "Source type" starts with "Bank's own", and `data/deposits-other.json`, kept by hand for banks whose rates reached us from a private source. The site marks those "Private source" and never names the source. Once the sheet has a bank's own rates, they replace the private ones by themselves. A new retail fund joins the list by itself. It gets its own page once its words are added in `src/funds.js`.
 
 ## Calculate returns and ranks in the sheet
 
