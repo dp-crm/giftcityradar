@@ -107,9 +107,9 @@ off.forEach(f => removeEventListener('who', f)); off = []; marks();
   for (const f of all('form[data-list]')) {
     const id = f.dataset.list, box = $(id), rows = all('tbody tr, :scope > li', box);
     on(f, () => {
-      let n = 0;
-      for (const r of rows) { const ok = all('[data-by]', f).every(e => { const v = e.value.trim(); return !v || (e.dataset.by == 'q' ? (r.cells ? r.cells[0] : r).textContent.toLowerCase().includes(v.toLowerCase()) : r.dataset[e.dataset.by] == v); }); r.hidden = !ok; n += ok; }
-      $(id + '-n').textContent = `${n} ${n == 1 ? f.dataset.one : f.dataset.many}`; $(id + '-0').hidden = n > 0; box.hidden = !n;
+      let n = 0; const cap = +f.dataset.latest || 0, all0 = all('[data-by]', f).every(e => !e.value.trim());
+      for (const r of rows) { const ok = all('[data-by]', f).every(e => { const v = e.value.trim(); return !v || (e.dataset.by == 'q' ? (r.cells ? r.cells[0] : r).textContent.toLowerCase().includes(v.toLowerCase()) : r.dataset[e.dataset.by] == v); }); n += ok; r.hidden = !ok || (cap && all0 && n > cap); }
+      $(id + '-n').textContent = cap && all0 && n > cap ? `Latest ${cap} of ${n} ${f.dataset.many}. Choose a month, year or topic to see older ones.` : `${n} ${n == 1 ? f.dataset.one : f.dataset.many}`; $(id + '-0').hidden = n > 0; box.hidden = !n;
     });
   }
 
@@ -200,7 +200,7 @@ off.forEach(f => removeEventListener('who', f)); off = []; marks();
       const w = $('cw').value, at = $('cc').value, r = w == 'res'; $('cc').closest('.f').hidden = r;
       const no = f => !r && (D.bar[f[0]] || []).includes(at), L = D.f.filter(f => (r ? f[3] : f[2]) && !no(f)), X = D.f.filter(f => (r ? f[3] : f[2]) && no(f));
       const li = f => `<li><a href="${link(`fund/${f[0]}/`)}">${f[1].replace(/&/g, '&amp;')}</a>, ${f[4] ? 'global' : 'India-focused'}${f[5] ? `, from ${usd(f[5])}` : ''}</li>`;
-      $('ciiout').innerHTML = `<p class="verdict">${r ? 'You can use short dollar deposits, global funds and some insurance plans.' : 'You can use dollar deposits, the funds below and some insurance plans.'}</p><div class="elig"><h3>Deposits</h3><p>${r ? 'Only below 180 days, and only at banks that accept residents.' : w == 'nri' ? 'From 7 days to 5 years, and longer at a few banks.' : 'Most banks we read accept OCIs. Some also accept other foreign citizens.'} <a href="${link('fd-rates/')}">See the rates</a></p><h3>${L.length} funds we have checked in full</h3><ul class="b">${L.map(li).join('')}</ul>${w == 'oci' ? '<p>These name NRIs. Ask each fund house to confirm for an OCI or a foreign citizen.</p>' : ''}${X.length ? `<p>Not open where you live: ${X.map(f => f[1]).join(', ')}.</p>` : ''}<h3>Tax and limits</h3><p>${r ? 'You can send up to USD 250,000 in a financial year. Above ₹10 lakh, your bank collects 20% TCS, which you adjust in your return.' : notes[at]}</p></div>`;
+      $('ciiout').innerHTML = `<p class="verdict">${r ? 'You can use the global funds below, short dollar deposits and some insurance plans.' : 'You can use the funds below, dollar deposits and some insurance plans.'}</p><div class="elig"><h3>${L.length} funds we have checked in full</h3><ul class="b">${L.map(li).join('')}</ul>${w == 'oci' ? '<p>These name NRIs. Ask each fund house to confirm for an OCI or a foreign citizen.</p>' : ''}${X.length ? `<p>Not open where you live: ${X.map(f => f[1]).join(', ')}.</p>` : ''}<h3>Deposits</h3><p>${r ? 'Only below 180 days, and only at banks that accept residents.' : w == 'nri' ? 'From 7 days to 5 years, and longer at a few banks.' : 'Most banks we read accept OCIs. Some also accept other foreign citizens.'} <a href="${link('fd-rates/')}">See the rates</a></p><h3>Tax and limits</h3><p>${r ? 'You can send up to USD 250,000 in a financial year. Above ₹10 lakh, your bank collects 20% TCS, which you adjust in your return.' : notes[at]}</p></div>`;
     });
   }
 }

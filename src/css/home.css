@@ -13,4 +13,4 @@ html body .hero .btn-p{background:linear-gradient(180deg,#d8bd86,#c5a568)!import
 .foot{position:absolute;z-index:4;inset:auto 0 16px}.foot .hw{display:flex;justify-content:end}#again,.flying #skip{display:inline-flex}#skip,.flying #again{display:none}
 .arrived #place{inset:auto 0 clamp(20px,7%,60px)}
 .flymark{position:fixed;z-index:200;pointer-events:none;transform-origin:0 0}
-.arrived #place{padding-inline:16px}@media(max-width:720px){.arrived #place{bottom:78px}}
+.arrived #place{padding-inline:16px}@media(max-width:720px){.arrived #place{bottom:94px}}

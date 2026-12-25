@@ -1,5 +1,6 @@
 // Line icons, same drawing style everywhere (24 x 24, 1.8 stroke)
 const P = {
+  news: '<path d="M4 4h13v14a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h4v9a2 2 0 0 1-4 0M7.500 8h6M7.500 12h6M7.500 16h4"/>',
   home: '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>', find: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/>',
   lab: '<path d="M9 3h6M10 3v6l-5.200 9A2 2 0 0 0 6.500 21h11a2 2 0 0 0 1.700-3L14 9V3M7.500 14h9"/>', book: '<path d="M12 6c-2-1.500-5-2-9-2v14c4 0 7 .5 9 2 2-1.500 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/>',
   bars: '<path d="M4 20v-6M10 20V9M16 20v-9M22 20V4"/>', bank: '<path d="M3 9l9-5 9 5zM5 9v8M9.500 9v8M14.500 9v8M19 9v8M3 20h18"/>', filter: '<path d="M3 5h18M6 12h12M10 19h4"/>',

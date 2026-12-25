@@ -528,7 +528,7 @@ html body svg text{font-family:var(--font-data);font-variant-numeric:tabular-num
 html body .tick,html body .tick *{font-family:var(--font-ui)}
 html body input[type=number],html body input[type=range]{font-family:var(--font-data)}
 .bnav{display:none}
-html.mm{--bn-h:58px}
+html.mm{--bn-h:74px}
 html.mm .bnav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:45;height:calc(var(--bn-h) + env(safe-area-inset-bottom,0px));padding:0 max(4px,env(safe-area-inset-left,0px)) env(safe-area-inset-bottom,0px) max(4px,env(safe-area-inset-right,0px));background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.14)}
 .bnav :is(button,a){flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;background:none;color:var(--muted);font:600 11px/1.1 var(--font-ui);cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;padding:0}
 .bnav :is(button,a):is([aria-pressed="true"],[aria-current]){color:var(--accent)}
@@ -643,7 +643,7 @@ html.mm .hdr-bar .mbtn{width:36px;min-width:36px}
 html.mm .hdr-bar #themeBtn{width:29px;min-width:29px}}
 html.mm .hdr-bar #themeBtn{order:6}
 html.mm .hdr-bar #themeBtn::after{content:"";position:absolute;inset:-6px -2px}
-.bnav :is(button,a){font-size:10.5px}
+.bnav :is(button,a){font-size:12.5px;gap:5px}
 #learn,#faq{scroll-margin-top:190px}
 .lbg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 26px;max-width:860px;margin:22px auto 8px}
 .lbt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 4px;border:0;background:none;color:var(--ink);font:inherit;text-align:center;cursor:pointer}
