@@ -787,7 +787,7 @@ html body .ft-risk{display:flex;align-items:center;gap:16px;padding:16px 18px;bo
 html body .ft-base{border:0;padding:16px 0 0}
 @media (max-width:720px){.ft-top{flex-direction:column;align-items:stretch;gap:0}
 html body .ft-arn{border:0;padding:0}
-.ft-arn br{display:none}
+.ft-arn br{display:inline}
 html body .ft-arn b{margin:2px 0}
 html body .ft-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .ft-w{height:54px}

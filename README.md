@@ -6,7 +6,7 @@ Static website about GIFT City investment products, for GitHub Pages. No librari
 
 | Path | Purpose |
 |---|---|
-| `site.json` | Site address, operator name, contact email, and `live` |
+| `site.json` | Site address, operator name, ARN, contact email, and `live` |
 | `data/` | Public JSON exported from the Google Sheets. Do not edit by hand |
 | `src/funds.js`, `src/guides.js` | Words for the fund pages and guides |
 | `src/static.js`, `src/home.js`, `src/extra.js` | Lists, rates, tools and plain pages; the home page; Compare, Fund houses and Glossary |
@@ -54,7 +54,7 @@ Rules used: returns over one year are per year. Rolling return is the average of
 ## Before launch
 
 - [x] Operating company, in `site.json` (`operator`). The footer, About and Terms say that it does not distribute GIFT City products.
-- [ ] Contact email, in `site.json` (`email`)
+- [x] Contact email, in `site.json` (`email`)
 - [ ] Chartered accountant reads the tax guide and the tax lines on fund pages
 - [ ] Legal view on the IFSCA advertisement rules for naming funds
 - [ ] Domain bought and connected (below)
