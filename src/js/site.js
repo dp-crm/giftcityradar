@@ -15,7 +15,7 @@ const H = document.documentElement, keep = (k, v) => { try { v == null ? localSt
 const toast = t => { const b = $('toast'); b.textContent = t; b.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { b.hidden = true; }, 3500); };
 const phone = () => H.classList.contains('mm');
 const picks = () => { try { return JSON.parse(saved('gcrCmp') || '[]').slice(0, 3); } catch { return []; } };
-function who(w) { if (w) H.dataset.who = w; else delete H.dataset.who; keep('gcrWho', w || null); marks(); dispatchEvent(new CustomEvent('who')); }
+function who(w) { H.dataset.who = w; keep('gcrWho', w); marks(); dispatchEvent(new CustomEvent('who')); }
 function marks() { for (const b of all('.plan [data-who]')) b.setAttribute('aria-pressed', b.dataset.who == H.dataset.who); for (const b of all('[data-cmp]')) { const on = picks().includes(b.dataset.cmp); b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? 'Added' : 'Compare'; } }
 function shell() {
   const tabs = $('tabs'), menuB = $('menuBtn'), close = () => { for (const g of all('.ng', tabs)) { g.classList.remove('open'); g.querySelector('.ngb').setAttribute('aria-expanded', 'false'); } };
@@ -48,7 +48,7 @@ function shell() {
   q.addEventListener('keydown', e => { const a = all('a', dd); if (!a.length || dd.hidden) return; if (e.key == 'ArrowDown' || e.key == 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key == 'ArrowDown' ? 1 : -1) + a.length) % a.length; a.forEach((x, i) => x.classList.toggle('on', i == sel)); } if (e.key == 'Enter') (a[sel] || a[0]).click(); });
 
   document.addEventListener('click', async e => {
-    const w = e.target.closest('[data-who]'); if (w && w != H) who(w.closest('.plan') && H.dataset.who == w.dataset.who ? '' : w.dataset.who);
+    const w = e.target.closest('[data-who]'); if (w && w != H) who(w.dataset.who);
     const c = e.target.closest('[data-cmp]'); if (c) { let l = picks(), n = c.dataset.cmp; if (l.includes(n)) l = l.filter(x => x != n); else if (l.length > 2) return toast('You can compare up to three funds. Clear one on the Compare page first.'); else l.push(n); keep('gcrCmp', JSON.stringify(l)); marks(); toast(l.includes(n) ? `Added. ${l.length} of 3 funds on the Compare page.` : 'Removed from Compare.'); }
     const o = e.target.closest('[data-openall]'); if (o) { const d = all('.acc'), on = d.some(x => !x.open); d.forEach(x => { x.open = on; }); o.textContent = on ? 'Close all' : 'Open all'; }
     const s = e.target.closest('[data-share]'); if (!s) return; const k = s.dataset.share, u = location.href;
@@ -99,7 +99,17 @@ off.forEach(f => removeEventListener('who', f)); off = []; marks();
         const ok = (!q || r.cells[0].textContent.toLowerCase().includes(q)) && (!who || r.dataset[who] == 'Yes') && (!kind || r.dataset.type == kind) && (!max || (+r.dataset.min && +r.dataset.min <= max));
         r.hidden = !ok; n += ok;
       }
-      $('fundcount').textContent = n + (n == 1 ? ' fund' : ' funds') + (who ? ', only where the fund house says you can invest' : ''); $('nofund').hidden = n > 0; $('fundlist').hidden = !n;
+      $('fundcount').textContent = n + (n == 1 ? ' fund' : ' funds') + (who ? `, where the fund house says ${who == 'nri' ? 'NRIs' : 'residents'} can invest. Choose “Anywhere” to see all ${rows.length}.` : ''); $('nofund').hidden = n > 0; $('fundlist').hidden = !n;
+    });
+  }
+
+  // Lists with a search box and selects: fund managers, banks and news
+  for (const f of all('form[data-list]')) {
+    const id = f.dataset.list, box = $(id), rows = all('tbody tr, :scope > li', box);
+    on(f, () => {
+      let n = 0;
+      for (const r of rows) { const ok = all('[data-by]', f).every(e => { const v = e.value.trim(); return !v || (e.dataset.by == 'q' ? (r.cells ? r.cells[0] : r).textContent.toLowerCase().includes(v.toLowerCase()) : r.dataset[e.dataset.by] == v); }); r.hidden = !ok; n += ok; }
+      $(id + '-n').textContent = `${n} ${n == 1 ? f.dataset.one : f.dataset.many}`; $(id + '-0').hidden = n > 0; box.hidden = !n;
     });
   }
 

@@ -2,7 +2,8 @@
  * GIFT City Radar: gives the website the approved columns of the private sheets.
  *
  * Paste this into the "Gift city Scheme" sheet: Extensions > Apps Script.
- * Project Settings > Script Properties: add NAV_SHEET_ID (the ID of the NAV history sheet).
+ * Project Settings > Script Properties: add NAV_SHEET_ID (the ID of the NAV history sheet)
+ * and NEWS_SHEET_ID (the ID of the "Gift city news" sheet).
  * Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
  *
  * Only what buildExport() returns can be read through the web address. Remarks,
@@ -24,7 +25,11 @@ function doGet() {
       .slice(0, 2)
       .forEach(function (s) { nav = nav.concat(s.getDataRange().getDisplayValues()); });
   }
+  var newsId = PropertiesService.getScriptProperties().getProperty('NEWS_SHEET_ID');
+  var newsBook = newsId ? SpreadsheetApp.openById(newsId) : null;
   var out = buildExport({
+    news: newsBook ? read(newsBook, 'News') : [],
+    market: newsBook ? read(newsBook, 'Market numbers') : [],
     schemes: read(book, 'Investment Schemes'),
     banks: read(book, 'Banking products'),
     entities: read(book, 'Fund Management Entities'),
@@ -124,12 +129,34 @@ function buildExport(tabs) {
     if (r.house) insurers[r.house] = 1;
     if (r.name && !/^no gift city/i.test(r.name)) plans++;
   });
-  var managers = rows(tabs.entities, { kind: 'Sub Category' }).filter(function (r) { return /FME/.test(r.kind); }).length;
+  // Fund managers: name, category, registration number and date only. The directory files one fund under managers, so AIF numbers are left out.
+  var entities = rows(tabs.entities, { name: 'Entity Name', kind: 'Sub Category', reg: 'Registration', date: 'Date of Registration' });
+  var same = function (s) { return s.toLowerCase().replace(/ifsc branch|[^a-z0-9]/g, ''); };
+  var pms = {};
+  entities.forEach(function (r) { if (/Portfolio/.test(r.kind)) { pms[same(r.name)] = 1; pms[r.reg] = 1; } });
+  var managers = entities.filter(function (r) { return r.name && /FME/.test(r.kind) && !/\/AIF/.test(r.reg); }).map(function (r) {
+    return { name: r.name, kind: /Authorised/.test(r.kind) ? 'Authorised' : /Non-Retail/i.test(r.kind) ? 'Non-retail' : 'Retail', reg: r.reg.replace(/\u2011/g, '-'), date: iso(r.date), pms: !!(pms[same(r.name)] || pms[r.reg]) };
+  }).sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
+
+  // News and quarterly numbers, from the "Gift city news" sheet. Only rows marked Publish leave the sheet.
+  var news = !tabs.news || !tabs.news.length ? [] : rows(tabs.news, {
+    date: 'Date', headline: 'Headline', slug: 'Page address', category: 'Category', summary: 'Summary', details: 'Details', you: 'What it means',
+    who: 'Who it is for', sourceName: 'Source name', source: 'Source link', related: 'Read next', status: 'Status', added: 'Added on'
+  }).filter(function (r) { return /^publish$/i.test(r.status) && r.headline; }).map(function (r) {
+    return { date: iso(r.date), slug: r.slug, category: r.category, headline: r.headline, summary: r.summary, details: r.details.split(/\n\s*\n/).map(function (p) { return p.trim(); }).filter(String),
+      you: r.you, who: r.who, sourceName: r.sourceName, source: link(r.source), related: r.related.split(',').map(function (p) { return p.trim(); }).filter(String), added: iso(r.added) };
+  });
+  var figure = function (s) { s = s.replace(/,/g, ''); return s && !isNaN(s) ? Number(s) : null; };
+  var market = !tabs.market || !tabs.market.length ? [] : rows(tabs.market, {
+    asOn: 'As on', bank: 'Bank assets', nonRetail: 'Non-retail', retail: 'Retail funds', managers: 'Fund managers', schemes: 'Funds and schemes', investors: 'Fund investors', source: 'Source link'
+  }).filter(function (r) { return iso(r.asOn) && figure(r.bank); }).map(function (r) {
+    return { asOn: iso(r.asOn), bank: figure(r.bank), nonRetail: figure(r.nonRetail), retail: figure(r.retail), managers: figure(r.managers), schemes: figure(r.schemes), investors: figure(r.investors), source: link(r.source) };
+  }).sort(function (a, b) { return a.asOn < b.asOn ? -1 : 1; });
 
   return {
     made: new Date().toISOString().slice(0, 10),
-    counts: { managers: managers, retailFunds: funds.length, banks: banks.filter(function (r) { return !/Securities/.test(r.bank); }).length, banksWithRates: rated.length, insurers: Object.keys(insurers).length, insurancePlans: plans },
-    funds: funds, deposits: deposits, usd: usd
+    counts: { managers: managers.length, retailFunds: funds.length, banks: banks.filter(function (r) { return !/Securities/.test(r.bank); }).length, banksWithRates: rated.length, insurers: Object.keys(insurers).length, insurancePlans: plans },
+    funds: funds, deposits: deposits, usd: usd, managers: managers, news: news, market: market
   };
 }
 

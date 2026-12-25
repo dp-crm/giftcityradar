@@ -19,6 +19,22 @@ function problems(x, old) {
   for (const key of ['managers', 'banks', 'banksWithRates', 'insurers', 'insurancePlans']) drop(key, x.counts[key] || 0, old.counts?.[key] || 1);
   for (const [d, v] of x.usd) if (!/^\d{4}-\d\d-\d\d$/.test(d) || v < 60 || v > 200) bad.push(`Exchange rate looks wrong: ${d} ${v}`);
   for (const b of x.deposits) if (b.rates.flat().some(r => !(r > 0 && r < 15))) bad.push(`Deposit rate looks wrong: ${b.bank}`);
+  if (x.managers) {
+    drop('Fund managers', x.managers.length, old.managers?.length || 1);
+    for (const m of x.managers) if (!m.name || !/^\d{4}-\d\d-\d\d$/.test(m.date)) bad.push(`Fund manager row looks wrong: ${m.name || 'no name'}`);
+  }
+  for (const [i, n] of (x.news || []).entries()) {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(n.slug) || x.news.findIndex(y => y.slug === n.slug) !== i) bad.push(`News page address is missing, repeated or has wrong letters: ${n.headline}`);
+    if (!/^\d{4}-\d\d-\d\d$/.test(n.date) || !/^\d{4}-\d\d-\d\d$/.test(n.added)) bad.push(`News date is missing: ${n.headline}`);
+    if (!n.source || !n.summary || !n.you || !n.category || !n.who || !n.sourceName || !n.details.length) bad.push(`News item is not complete: ${n.headline}`);
+  }
+  if (x.news?.length) drop('News items', x.news.length, old.news?.length || 1);
+  for (const m of x.market || []) if (m.bank < 50 || m.bank > 2000 || !m.source) bad.push(`Market numbers look wrong for ${m.asOn}`);
+  if (x.market?.length) {
+    drop('Quarters', x.market.length, old.market?.length || 1);
+    const end = x.market.slice(-2);
+    if (end.length < 2 || end.some(m => ['nonRetail', 'retail', 'managers', 'schemes', 'investors'].some(k => !(m[k] > 0)))) bad.push('The last two quarters need every market number');
+  }
   return bad;
 }
 
@@ -34,7 +50,8 @@ async function main() {
   }
   let x;
   try { x = JSON.parse(body); } catch { throw new Error('The sheet export did not send data. Check that the web app is deployed for "Anyone".'); }
-  const names = ['funds', 'deposits', 'usd', 'counts'], old = Object.fromEntries(names.map(n => [n, read(n)]));
+  // The last three arrive only after the newer Export.gs is in place. Until then the saved files stay.
+  const names = ['funds', 'deposits', 'usd', 'counts', ...['managers', 'news', 'market'].filter(n => x[n]?.length)], old = Object.fromEntries(names.map(n => [n, read(n)]));
   const bad = problems(x, old);
   if (bad.length) throw new Error('Nothing was changed.\n- ' + bad.join('\n- '));
   x.usd.sort((a, b) => a[0] < b[0] ? -1 : 1);

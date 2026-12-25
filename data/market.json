@@ -1,0 +1,9 @@
+[
+{"asOn": "2025-03-31", "bank": 88.51, "nonRetail": null, "retail": null, "managers": null, "schemes": null, "investors": null, "source": "https://elpee.co.in/wp-content/uploads/2026/07/660_Q4_2025_26_IFSCA_Bulletin_Final_PDF_20260601_0626.pdf"},
+{"asOn": "2025-06-30", "bank": 93.85, "nonRetail": null, "retail": null, "managers": null, "schemes": null, "investors": null, "source": "https://elpee.co.in/wp-content/uploads/2026/07/660_Q4_2025_26_IFSCA_Bulletin_Final_PDF_20260601_0626.pdf"},
+{"asOn": "2025-09-30", "bank": 100.14, "nonRetail": null, "retail": null, "managers": null, "schemes": null, "investors": null, "source": "https://elpee.co.in/wp-content/uploads/2026/07/660_Q4_2025_26_IFSCA_Bulletin_Final_PDF_20260601_0626.pdf"},
+{"asOn": "2025-12-31", "bank": 106.33, "nonRetail": 15.58, "retail": null, "managers": 202, "schemes": null, "investors": 6721, "source": "https://elpee.co.in/wp-content/uploads/2026/07/660_Q4_2025_26_IFSCA_Bulletin_Final_PDF_20260601_0626.pdf"},
+{"asOn": "2026-03-31", "bank": 111, "nonRetail": 19.67, "retail": null, "managers": 217, "schemes": 360, "investors": 9594, "source": "https://elpee.co.in/wp-content/uploads/2026/07/660_Q4_2025_26_IFSCA_Bulletin_Final_PDF_20260601_0626.pdf"},
+{"asOn": "2026-06-30", "bank": 120.69, "nonRetail": 21.05, "retail": 87.32, "managers": 235, "schemes": 401, "investors": 16150, "source": "https://www.business-standard.com/finance/investment/gift-ifsc-based-funds-commitment-crosses-45-billion-shows-data-126090301100_1.html"},
+{"asOn": "2026-09-30", "bank": 196.09, "nonRetail": 21.23, "retail": 173.08, "managers": 246, "schemes": 425, "investors": 25039, "source": "https://www.business-standard.com/amp/markets/news/gift-city-retail-fund-investments-investor-base-nearly-double-in-q2-fy27-126120101066_1.html"}
+]
