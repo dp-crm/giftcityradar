@@ -6,7 +6,7 @@ const news = json('data/news.json').sort((a, b) => a.date < b.date ? 1 : -1);
 Object.assign(counts, { managers: managers.length, banks: banks.length, insurers: insurers.length });
 // Rates from a private source are kept by hand in deposits-other.json. Once the sheet has the bank's own figures, those are used instead.
 const deposits = [...ownRates, ...json('data/deposits-other.json').filter(x => !ownRates.some(d => d.bank == x.bank))].sort((a, b) => a.bank < b.bank ? -1 : 1);
-const notes = require('./src/funds.js'), guideFn = require('./src/guides.js'), staticPages = require('./src/static.js'), home = require('./src/home.js'), extra = require('./src/extra.js'), phase2 = require('./src/phase2.js'), marketPages = require('./src/market.js'), ic = require('./src/icons.js'), art = require('./src/art.js');
+const notes = require('./src/funds.js'), guideFn = require('./src/guides.js'), staticPages = require('./src/static.js'), home = require('./src/home.js'), extra = require('./src/extra.js'), phase2 = require('./src/phase2.js'), marketPages = require('./src/market.js'), overseas = require('./src/overseas.js'), ic = require('./src/icons.js'), art = require('./src/art.js');
 
 /* ---- helpers ---- */
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -62,7 +62,7 @@ ctx.noMin = funds.filter(f => !f.min).length;
 
 /* ---- home, lists, tools, plain pages ---- */
 const guides = guideFn(ctx); ctx.guides = guides;
-home(ctx).forEach(add); staticPages(ctx).forEach(add); extra(ctx).forEach(add); phase2(ctx).forEach(add); marketPages(ctx).forEach(add);
+home(ctx).forEach(add); staticPages(ctx).forEach(add); extra(ctx).forEach(add); phase2(ctx).forEach(add); marketPages(ctx).forEach(add); overseas(ctx).forEach(add);
 
 /* ---- fund pages ---- */
 for (const f of funds.filter(f => f.slug)) {
