@@ -11,7 +11,7 @@ const tabs = {
     ['One', '22-Dec-2026', '10.5', 'USD', '', '', '', '', 'Single NAV', '', 'GC-1'], ['One', '03-Dec-2026', '9', 'USD', '', '', '', '', 'Single NAV', '', 'GC-1']],
   banks: [['Bank', 'USD Savings rate', '7 days to <1 month', '1 to <3 months', '3 to <6 months', '6 to <9 months', '9 to <12 months', '1 to <2 years', '2 to <3 years', '3 to 5 years', 'Currency', 'Rates as on', 'Source address (bank site)', 'Source address (other public source)', 'Source type', 'Remarks'],
     ['Own', '', '3', '4.1-4.5', '4', '', '', '', '', '', 'USD', '1-Dec-2026', 'https://b.example/', '', "Bank's own site", 'x'], ['Copied', '', '3', '4', '4', '', '', '', '', '', 'USD', '1-Dec-2026', '', '', 'Other website', 'x']],
-  entities: [['S.No', 'Entity Name', 'Category', 'Sub Category', 'Registration / Authorisation No.', 'Date of Registration', 'Contact Person', 'Email'], ['1', 'A LLP (IFSC Branch)', 'x', 'Registered FME (Retail)', 'R/1', '01-May-2025', 'PRIVATE Person', 'p@example.com'], ['2', 'A LLP', 'x', 'Portfolio Management Services', 'R/9', '01-May-2025', '', ''], ['3', 'B', 'x', 'Category II AIF', 'IFSC/AIF2/1', '01-May-2025', '', ''], ['4', 'C Fund', 'x', 'Registered FME (Non-Retail)', 'IFSC/AIF3/2', '01-May-2025', '', '']],
+  entities: [['S.No', 'Entity Name', 'Category', 'Sub Category', 'Registration / Authorisation No.', 'Date of Registration', 'Contact Person', 'Email', 'Website'], ['1', 'A LLP (IFSC Branch)', 'x', 'Registered FME (Retail)', 'R/1', '01-May-2025', 'PRIVATE Person', 'p@example.com', 'https://m.example/'], ['2', 'A LLP', 'x', 'Portfolio Management Services', 'R/9', '01-May-2025', '', ''], ['3', 'B', 'x', 'Category II AIF', 'IFSC/AIF2/1', '01-May-2025', '', ''], ['4', 'C Fund', 'x', 'Registered FME (Non-Retail)', 'IFSC/AIF3/2', '01-May-2025', '', '']],
   news: [['Date', 'Headline', 'Page address', 'Category', 'Summary', 'Details', 'What it means for you', 'Who it is for', 'Source name', 'Source link', 'Read next', 'Status', 'Added on'],
     ['2026-12-01', 'One', 'one', 'Funds', 's', 'First.\n\nSecond.', 'y', 'NRIs', 'Paper', 'https://n.example/a', 'funds, insurance', 'Publish', '2026-12-02'], ['2026-12-01', 'PRIVATE draft', 'two', 'Funds', 's', 'd', 'y', 'NRIs', 'Paper', 'https://n.example/b', '', 'Draft', '2026-12-02']],
   market: [['As on', 'Bank assets (USD billion)', 'Non-retail funds invested (USD billion)', 'Retail funds invested (USD million)', 'Fund managers', 'Funds and schemes', 'Fund investors', 'Source link', 'Checked on'],
@@ -24,7 +24,7 @@ assert.equal(x.funds.length, 1); assert.equal(x.funds[0].name, 'One Fund'); asse
 assert.equal(x.funds[0].plans[0].nav, 10.5); assert.equal(x.funds[0].exit, '1% within 1 year'); assert.equal(x.funds[0].tax, 'Fund level');
 assert.equal(x.deposits.length, 1); assert.deepEqual(x.deposits[0].rates[1], [4.1, 4.5]);
 assert.deepEqual([x.counts.managers, x.counts.banksWithRates, x.counts.insurers, x.counts.insurancePlans], [1, 2, 2, 1]);
-assert.deepEqual(x.managers, [{ name: 'A LLP (IFSC Branch)', kind: 'Retail', reg: 'R/1', date: '2025-05-01', pms: true }]);
+assert.deepEqual(x.managers, [{ name: 'A LLP (IFSC Branch)', kind: 'Retail', reg: 'R/1', date: '2025-05-01', pms: true, site: 'https://m.example/' }]);
 assert.equal(x.news.length, 1); assert.deepEqual(x.news[0].details, ['First.', 'Second.']); assert.deepEqual(x.news[0].related, ['funds', 'insurance']);
 assert.deepEqual([x.market[1].investors, x.market[0].bank], [25039, 120.69]);
 assert(!/PRIVATE|@|AIF/.test(JSON.stringify(x)), 'private text left the sheet');

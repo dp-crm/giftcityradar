@@ -129,13 +129,14 @@ function buildExport(tabs) {
     if (r.house) insurers[r.house] = 1;
     if (r.name && !/^no gift city/i.test(r.name)) plans++;
   });
-  // Fund managers: name, category, registration number and date only. The directory files one fund under managers, so AIF numbers are left out.
-  var entities = rows(tabs.entities, { name: 'Entity Name', kind: 'Sub Category', reg: 'Registration', date: 'Date of Registration' });
+  // Fund managers: name, category, registration number, date and website only. The directory files one fund under managers, so AIF numbers are left out.
+  var entities = rows(tabs.entities, { name: 'Entity Name', kind: 'Sub Category', reg: 'Registration', date: 'Date of Registration', site: 'Website' });
+  var web = function (s) { var m = /https?:\/\/[^\s|@]+/.exec(s); return m ? m[0] : ''; };
   var same = function (s) { return s.toLowerCase().replace(/ifsc branch|[^a-z0-9]/g, ''); };
   var pms = {};
   entities.forEach(function (r) { if (/Portfolio/.test(r.kind)) { pms[same(r.name)] = 1; pms[r.reg] = 1; } });
   var managers = entities.filter(function (r) { return r.name && /FME/.test(r.kind) && !/\/AIF/.test(r.reg); }).map(function (r) {
-    return { name: r.name, kind: /Authorised/.test(r.kind) ? 'Authorised' : /Non-Retail/i.test(r.kind) ? 'Non-retail' : 'Retail', reg: r.reg.replace(/\u2011/g, '-'), date: iso(r.date), pms: !!(pms[same(r.name)] || pms[r.reg]) };
+    return { name: r.name, kind: /Authorised/.test(r.kind) ? 'Authorised' : /Non-Retail/i.test(r.kind) ? 'Non-retail' : 'Retail', reg: r.reg.replace(/\u2011/g, '-'), date: iso(r.date), pms: !!(pms[same(r.name)] || pms[r.reg]), site: web(r.site) };
   }).sort(function (a, b) { return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; });
 
   // News and quarterly numbers, from the "Gift city news" sheet. Only rows marked Publish leave the sheet.

@@ -125,6 +125,7 @@ Sheet IDs, API keys, client or lead data, contact names, emails or phone numbers
 ## Lists, market numbers and news
 
 - `data/managers.json`, `data/news.json` and `data/market.json` come from the sheets once the current `apps-script/Export.gs` is deployed with the script property `NEWS_SHEET_ID`. Until then the saved files are used.
+- Each manager's website comes from the Website column of the "Fund Management Entities" tab. A manager with an empty cell shows "No website found".
 - `data/banks.json` (type and home country) and `data/insurers.json` are kept by hand.
 - News: only rows with Status "Publish" reach the site. A row with something missing stops the nightly update and nothing changes.
 - Pages are built in `src/market.js`.

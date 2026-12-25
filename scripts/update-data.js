@@ -12,7 +12,7 @@ function problems(x, old) {
   if (/[\w.+-]+@[\w-]+\.\w+/.test(text)) bad.push('An email address is in the export');
   if (/(?:\+91|\+971)[\s-]?\d|(?<![\d.\/_=-])[6-9]\d{9}(?![\d.])/.test(text)) bad.push('A phone number may be in the export');
   if (/docs\.google\.com|(?<![\w-])1[\w-]{43}(?![\w-])/.test(text)) bad.push('A sheet ID is in the export');
-  const drop = (label, now, before) => { if (now < Math.max(1, before * 0.8)) bad.push(`${label} fell from ${before} to ${now}`); };
+  const drop = (label, now, before) => { if (now < (before && Math.max(1, before * 0.8))) bad.push(`${label} fell from ${before} to ${now}`); };
   drop('Funds', x.funds.length, old.funds?.length || 1);
   drop('Banks', x.deposits.length, old.deposits?.length || 1);
   drop('Exchange rates', x.usd.length, old.usd?.length || 1);
@@ -21,6 +21,8 @@ function problems(x, old) {
   for (const b of x.deposits) if (b.rates.flat().some(r => !(r > 0 && r < 15))) bad.push(`Deposit rate looks wrong: ${b.bank}`);
   if (x.managers) {
     drop('Fund managers', x.managers.length, old.managers?.length || 1);
+    const sites = a => (a || []).filter(m => m.site).length;
+    drop('Fund manager websites', sites(x.managers), sites(old.managers));
     for (const m of x.managers) if (!m.name || !/^\d{4}-\d\d-\d\d$/.test(m.date)) bad.push(`Fund manager row looks wrong: ${m.name || 'no name'}`);
   }
   for (const [i, n] of (x.news || []).entries()) {
@@ -50,6 +52,8 @@ async function main() {
   }
   let x;
   try { x = JSON.parse(body); } catch { throw new Error('The sheet export did not send data. Check that the web app is deployed for "Anyone".'); }
+  // An Export.gs from before the website column was read sends no "site", so the saved ones stay.
+  if (x.managers && !x.managers.some(m => 'site' in m)) for (const m of x.managers) m.site = (read('managers') || []).find(o => o.name === m.name)?.site || '';
   // The last three arrive only after the newer Export.gs is in place. Until then the saved files stay.
   const names = ['funds', 'deposits', 'usd', 'counts', ...['managers', 'news', 'market'].filter(n => x[n]?.length)], old = Object.fromEntries(names.map(n => [n, read(n)]));
   const bad = problems(x, old);
