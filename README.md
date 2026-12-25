@@ -53,7 +53,7 @@ Rules used: returns over one year are per year. Rolling return is the average of
 
 ## Before launch
 
-- [ ] Operating company, registration and any distributor interest, in `site.json` (`operator`)
+- [x] Operating company, in `site.json` (`operator`). The footer, About and Terms say that it does not distribute GIFT City products.
 - [ ] Contact email, in `site.json` (`email`)
 - [ ] Chartered accountant reads the tax guide and the tax lines on fund pages
 - [ ] Legal view on the IFSCA advertisement rules for naming funds
