@@ -42,6 +42,16 @@ Deposit rates come from two places: sheet rows whose "Source type" starts with "
 
 Rules used: returns over one year are per year. Rolling return is the average of every such period on record, with at least five needed. India-focused and global funds are ranked apart, and groups of fewer than four are not ranked.
 
+## Fetch the master fund NAVs into the sheet
+
+`apps-script/MasterNav.gs` reads the NAVs of the Indian mutual funds that GIFT City funds invest in, from AMFI, at about 4 AM every day. They go into the NAV history sheet and are not shown on the site.
+
+1. In the same Apps Script project, click **+ > Script**, name it `MasterNav`, paste `apps-script/MasterNav.gs`, and save. It uses the `NAV_SHEET_ID` property that is already there.
+2. Choose `setUpMasterNav`, click **Run**, and allow the permission. It fetches once and sets the daily run.
+3. Choose `backfillMasterNavs` and click **Run**. It checks every stored NAV against AMFI from 1 January 2026. It stops after about four minutes, so run it again until the "Fetch Log" tab says it is finished.
+
+To add a mutual fund, add a row to the "Master fund list" tab with its AMFI codes and `Yes` under "Fetch NAV", then run `backfillMasterNavs` again.
+
 ## What runs when (India time)
 
 | Time | Job | Where |
@@ -49,6 +59,7 @@ Rules used: returns over one year are per year. Rolling return is the average of
 | 11:13 PM daily | NAVs and the RBI dollar rate go into the sheets | Claude scheduled task |
 | About 12:20 AM daily | Returns and ranks | Apps Script |
 | About 1:00 AM daily | Site data and pages | GitHub Action |
+| About 4 AM daily | Master fund NAVs from AMFI | Apps Script |
 | Monday 2:17 PM | Bank deposit rates | Claude scheduled task |
 
 ## Before launch
