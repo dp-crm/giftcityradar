@@ -15,7 +15,7 @@
 var MASTER_NAV = {
   latest: 'https://portal.amfiindia.com/spages/NAVAll.txt',
   history: 'https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=FROM&todt=TO',
-  from: '01-Jan-2025', // same start as the GIFT City fund NAVs. The dollar value stays empty until the 'US Dollar rate' tab has a rate for the day
+  from: '01-Jan-2025', // the RBI dollar rates in the scheme sheet start here
   width: 17
 };
 
@@ -53,7 +53,7 @@ function updateMasterNavs() {
 
 /**
  * Reads every NAV from MASTER_NAV.from again from AMFI, a week at a time: adds what is missing and checks what is there.
- * Run it once after setting up, and again after a new mutual fund is added to the list.
+ * Run it after a new mutual fund is added to the list.
  * It stops after about four minutes. Run it again until the log says it is finished.
  */
 function backfillMasterNavs() {

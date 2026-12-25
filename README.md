@@ -48,9 +48,10 @@ Rules used: returns over one year are per year. Rolling return is the average of
 
 1. In the same Apps Script project, click **+ > Script**, name it `MasterNav`, paste `apps-script/MasterNav.gs`, and save. It uses the `NAV_SHEET_ID` property that is already there.
 2. Choose `setUpMasterNav`, click **Run**, and allow the permission. It fetches once and sets the daily run.
-3. Choose `backfillMasterNavs` and click **Run**. It checks every stored NAV against AMFI from 1 January 2025. It stops after about four minutes, so run it again until the "Fetch Log" tab says it is finished.
 
-To add a mutual fund, add a row to the "Master fund list" tab with its AMFI codes and `Yes` under "Fetch NAV", then run `backfillMasterNavs` again.
+The sheet already holds every NAV from 1 January 2025, read from AMFI on 25 December 2026.
+
+To add a mutual fund, add a row to the "Master fund list" tab with its AMFI codes and `Yes` under "Fetch NAV", then run `backfillMasterNavs` to load its older NAVs. It stops after about four minutes, so run it again until the "Fetch Log" tab says it is finished.
 
 ## What runs when (India time)
 
