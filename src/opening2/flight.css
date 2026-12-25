@@ -1,0 +1,5 @@
+/* second opening: morning light, so the words need a soft shade behind them */
+.hero::before{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;background:linear-gradient(180deg,#0b1c30b8,#0b1c3066 34%,#0b1c3000 62%);transition:opacity 1.2s}.flying.hero::before{opacity:0}.poster .pic{z-index:0}
+.hud{position:absolute;z-index:3;inset:auto 0 18px;color:#fff;pointer-events:none;opacity:0;transition:opacity .5s;text-shadow:0 0 3px #07111ccc,0 0 14px #07111c}.flying .hud{opacity:1}.hud p{margin:0;font:500 15px/1.4 var(--font-body)}.hud b{display:block;font:500 clamp(22px,2.4vw,32px)/1.2 var(--font-data);font-variant-numeric:tabular-nums}.hud small{display:block;margin-top:2px;font:500 13px/1.4 var(--font-body);max-width:210px;color:#ffffffd9}
+@media(min-width:721px){.hud small{max-width:none}}@media(max-height:800px){html.mm .flying .hud{position:fixed;bottom:calc(var(--bn-h) + 14px + env(safe-area-inset-bottom,0px))}}
+html.mm .hero::before{background:linear-gradient(180deg,#0b1c30c4,#0b1c309e 58%,#0b1c3000 86%)}html.mm .flying.hero::before{opacity:0}

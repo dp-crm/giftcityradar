@@ -140,7 +140,7 @@ const css = text('src/css/base.css') + text('src/css/site.css'), hcss = text('sr
 const frame = s => s.replace(/<table(?! class="cmp")[\s\S]*?<\/table>/g, t => `<div class="tw${/class="(funds|wide)/.test(t) ? ' big' : ''}" tabindex="0" role="region" aria-label="Table, scrolls sideways">${t}</div>`);
 const tools = p => `<div class="pgt">${p.path && p.path != '404' ? `<a class="pgtb pgbk" href="@/${p.crumbs ? p.crumbs[p.crumbs.length - 1][0] : ''}">${ic('back')}<span>Back</span></a>` : ''}<div class="pgts" role="group" aria-label="Page actions">${p.fund ? `<button type="button" class="pgtb fcmp" data-cmp="${esc(p.fund)}" aria-pressed="false">${ic('plus', 18)}<span>Compare</span></button>` : ''}<a class="pgtb" data-share="wa" href="https://wa.me/" title="Share on WhatsApp" aria-label="Share this page on WhatsApp">${ic('wa')}</a><button type="button" class="pgtb" data-share="pdf" title="Print or save as PDF" aria-label="Print this page or save it as a PDF">${ic('pdf')}</button><button type="button" class="pgtb" data-share="link" title="Share the link" aria-label="Share the link of this page">${ic('share')}</button></div></div>`;
 const inner = p => p.path == '' ? p.body : `${tools(p)}<div class="${p.wide ? 'fp full' : 'fp'}">${frame(p.body.replace('<!--crumb-->', crumbs(p)))}<p class="disc">For education only, not advice or a recommendation. Read the official documents and speak to a qualified professional before you decide.</p></div>`;
-const shell = p => { const up = '../'.repeat(p.path.split('/').length - 1) || './', rel = s => s.replace(/="@\/([^"]*)"/g, (_, x) => `="${x ? up + x : up}"`).replace(/="\.\/(?=[^"])/g, '="'), t = brand(p.title);
+const shell = (p, base) => { const up = base || '../'.repeat(p.path.split('/').length - 1) || './', rel = s => s.replace(/="@\/([^"]*)"/g, (_, x) => `="${x ? up + x : up}"`).replace(/="\.\/(?=[^"])/g, '="'), t = brand(p.title);
   return rel(`<!DOCTYPE html>
 <html lang="en-IN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(t)}</title><meta name="description" content="${esc(p.desc)}">
@@ -165,12 +165,20 @@ const assets = out => { copy('src/fonts', out + '/assets/fonts'); copy('src/logo
   // The words alone, for the header, where the mark and tagline sit beside them
   for (const t of ['light', 'dark']) fs.writeFileSync(`${out}/assets/name-${t}.svg`, text(`src/logo/logo-header-${t}.svg`).replace(/viewBox="[^"]+"/, 'viewBox="822 264 1874 260"').replace(/(<svg[^>]*?) width="[^"]*"/, '$1 width="1874"').replace(/(<svg[^>]*?) height="[^"]*"/, '$1 height="260"')); for (const d of ['css', 'js', 'zoom']) fs.mkdirSync(`${out}/assets/${d}`, { recursive: true });
   fs.writeFileSync(out + '/assets/css/site.css', css); fs.writeFileSync(out + '/assets/js/site.js', js); fs.writeFileSync(out + '/assets/search.json', JSON.stringify(index)); copy('src/home/img', out + '/assets/zoom/img'); copy('src/home/city.json', out + '/assets/zoom/city.json'); fs.writeFileSync(out + '/assets/zoom/zoom.js', zoom('assets/zoom/')); if (fs.existsSync(here('src/share.jpg'))) copy('src/share.jpg', out + '/assets/share.jpg'); };
+// Trial page: the same home page with the second opening flight. Not linked, not in the sitemap, always hidden from Google.
+const trial = out => { const dir = out + '/opening-2', home = pages.find(p => p.path == ''), o2 = 'src/opening2/'; fs.mkdirSync(dir + '/img', { recursive: true }); copy(o2 + 'img', dir + '/img'); copy(o2 + 'city.json', dir + '/city.json'); copy(o2 + 'flight.js', dir + '/flight.js');
+  const swap = (s, a, b) => { if (a instanceof RegExp ? !a.test(s) : !s.includes(a)) throw Error('trial page: not found ' + a); return s.replace(a, b); };
+  let h = shell(home, '../'); h = swap(h, /<script src="[^"]*zoom\.js[^"]*" defer>/, `<script src="flight.js?v=${hash(text(o2 + 'flight.js'))}" defer>`);
+  for (const k of ['tall', 'wide']) h = swap(h, `../assets/zoom/img/still-${k}.webp`, `img/still-${k}.webp`);
+  h = swap(h, 'then along a street in GIFT City to GIFT One and GIFT Two', 'through the clouds and round the towers of GIFT City'); h = swap(h, '</style>', text(o2 + 'flight.css') + '</style>'); h = swap(h, '<div class="foot"><div class="hw">', text(o2 + 'hud.html').trim() + '<div class="foot"><div class="hw">');
+  h = swap(h, /<span>The 3D city is built from[\s\S]*?<\/span>/, text(o2 + 'credits.html').trim()); if (!h.includes('content="noindex"')) h = swap(h, '<link rel="canonical"', '<meta name="robots" content="noindex">\n<link rel="canonical"');
+  fs.writeFileSync(dir + '/index.html', h); };
 module.exports = { pages, header, footer, bottom, early, index, inner, css, hcss, js, assets, brand, esc };
 
 if (require.main === module) {
   if (process.argv[2] == '--preview') return require('./scripts/preview.js')(module.exports, process.argv[3]);
   const out = here('docs'), cname = fs.existsSync(out + '/CNAME') && fs.readFileSync(out + '/CNAME');
-  fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out); assets(out);
+  fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out); assets(out); trial(out);
   for (const p of pages) { const f = p.path == '404' ? out + '/404.html' : `${out}/${p.path}index.html`; fs.mkdirSync(path.dirname(f), { recursive: true });
     // GitHub shows 404.html at any depth, so it sets its own base: the test address has a folder, the real domain does not
     const base = `<script>document.write('<base href="'+(/github\\.io$/.test(location.hostname)?'/giftcityradar/':'/')+'">')</script>`;
