@@ -32,7 +32,7 @@ module.exports = c => {
   return [{ path: '', name: 'Home', live: true, title: 'GIFT City Investments for NRIs and Residents', desc: 'Dollar deposit rates, funds, tax and rules in GIFT City for NRIs and resident Indians, explained in plain words with a source and date for each figure.',
     body: `
 <div class="hero flying"><picture><source media="(max-width:767px)" srcset="@/assets/zoom/img/still-tall.webp"><img class="pic" src="@/assets/zoom/img/still-wide.webp" alt="" width="1600" height="900" loading="lazy"></picture>
-<canvas id="zoom" role="img" aria-label="A flight from space down to India, Gujarat, Gandhinagar and GIFT City"></canvas>
+<canvas id="zoom" role="img" aria-label="A flight from space down to India, Gujarat and Gandhinagar, then along a street in GIFT City to GIFT One and GIFT Two"></canvas>
 <div class="say hw lq-head"><h1 class="hero-h">Explore <span class="hgr">Global Investment</span> Opportunities</h1><p class="htag"><span>Global.</span> <span>Investment.</span> <span>Simplified.</span></p><p class="hero-p">Discover investment opportunities across GIFT City, designed for NRIs, resident Indians and global investors.</p><div class="cta"><a class="btn btn-p" href="#who" data-who="nri">I am an NRI</a><a class="btn btn-g" href="#who" data-who="res">I am a Resident Indian</a></div></div>
 <i class="pin"></i><div id="place" aria-hidden="true"></div>
 <div class="foot"><div class="hw"><button type="button" class="btn" id="skip">Skip</button><button type="button" class="btn" id="again">Play again</button></div></div></div>

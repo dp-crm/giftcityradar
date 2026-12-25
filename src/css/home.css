@@ -11,3 +11,6 @@ html body .hero .btn-p{background:linear-gradient(180deg,#d8bd86,#c5a568)!import
 #place.in{animation:pl .5s}@keyframes pl{from{opacity:0}}
 .pin{position:absolute;z-index:3;left:50%;top:50%;width:48px;height:48px;margin:-24px;border:2px solid #fff;border-radius:50%;opacity:0;transition:opacity .4s;pointer-events:none}.pin::after{content:"";position:absolute;inset:calc(50% - 6px);border-radius:50%;background:#c5a568}.flying .pin{opacity:1}.flying:has(#place:empty) .pin,.nopin .pin{opacity:0}
 .foot{position:absolute;z-index:4;inset:auto 0 16px}.foot .hw{display:flex;justify-content:end}#again,.flying #skip{display:inline-flex}#skip,.flying #again{display:none}
+.arrived #place{inset:auto 0 clamp(20px,7%,60px)}
+.flymark{position:fixed;z-index:200;pointer-events:none;transform-origin:0 0}
+.arrived #place{padding-inline:16px}@media(max-width:720px){.arrived #place{bottom:78px}}
