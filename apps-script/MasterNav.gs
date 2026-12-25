@@ -15,7 +15,7 @@
 var MASTER_NAV = {
   latest: 'https://portal.amfiindia.com/spages/NAVAll.txt',
   history: 'https://portal.amfiindia.com/DownloadNAVHistoryReport_Po.aspx?frmdt=FROM&todt=TO',
-  from: '01-Jan-2026', // the RBI dollar rates in the scheme sheet start here
+  from: '01-Jan-2025', // same start as the GIFT City fund NAVs. The dollar value stays empty until the 'US Dollar rate' tab has a rate for the day
   width: 17
 };
 
