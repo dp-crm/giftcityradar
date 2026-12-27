@@ -1,10 +1,10 @@
 {
  "managers": 244,
  "retailFunds": 24,
- "aifs": 435,
  "banks": 41,
  "banksWithRates": 18,
  "insurers": 10,
  "insurancePlans": 17,
- "made": "2026-12-25"
+ "aifs": 435,
+ "made": "2026-12-27"
 }
