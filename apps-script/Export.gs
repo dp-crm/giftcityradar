@@ -7,7 +7,9 @@
  * Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone.
  *
  * Only what buildExport() returns can be read through the web address. Remarks,
- * contact names, emails, phone numbers, sheet IDs and non-retail funds never leave the sheet.
+ * contact names, emails, phone numbers and sheet IDs never leave the sheet. An AIF is sent only when
+ * column "IFSCA registration no." has its number, and its terms only when they came from the fund house,
+ * a bank or a distributor's own papers.
  */
 function doGet() {
   var book = SpreadsheetApp.getActiveSpreadsheet();
@@ -59,7 +61,7 @@ function buildExport(tabs) {
   };
   // Working notes in brackets, such as "(verify)", stay in the sheet.
   var tidy = function (s) {
-    s = s.replace(/\s*\((?=[^)]*(per |verify|FAQ|not stated|latest shown|NFO|every business))[^)]*\)/gi, '').trim();
+    s = s.replace(/\s*\((?=[^)]*(per |verify|check PPM|FAQ|not stated|latest shown|NFO|every business))[^)]*\)/gi, '').trim();
     return /^not stated/i.test(s) ? '' : s;
   };
   var link = function (s) { var m = /https:\/\/[^\s|]+/.exec(s); return m ? m[0] : ''; };
@@ -107,6 +109,53 @@ function buildExport(tabs) {
       if (p && day && value > 0 && (!p.navDate || day > p.navDate)) { p.nav = value; p.navDate = day; p.navBasis = r.basis; p.navSource = link(r.source); }
     });
   }
+
+  // AIFs: one entry per IFSCA registration number, with its share classes inside. Name, category and date come from the directory.
+  var directory = {};
+  rows(tabs.entities, { kind: 'Sub Category', reg: 'Registration', date: 'Date of Registration' }).forEach(function (r) {
+    if (/AIF/.test(r.reg)) directory[r.reg.replace(/\u2011/g, '-')] = r;
+  });
+  var aifs = [], byReg = {}, classOf = {};
+  var hasReg = String(tabs.schemes[0]).toLowerCase().indexOf('ifsca registration no') >= 0;
+  if (hasReg) rows(tabs.schemes, {
+    name: 'Scheme name', house: 'Fund House', currency: 'Currency', type: 'Type', nri: 'NRI/OCI', resident: 'Residents allowed',
+    min: 'Minimum investment', structure: 'Structure', tax: 'Taxation', cost: 'Expense Ratio', source: 'Source / Last verified', exit: 'Exit load',
+    lock: 'Lock-in', redeem: 'Redemption frequency', remarks: 'Remarks', id: 'Scheme ID', reg: 'IFSCA registration no'
+  }).forEach(function (r) {
+    r.reg = r.reg.replace(/\u2011/g, '-');
+    var entry = directory[r.reg];
+    if (r.structure !== 'AIF' || !r.name || !entry) return;
+    var cut = / - ((?:Class|Direct|Regular|Strategic).*)$/.exec(r.name), f = byReg[r.reg];
+    if (!f) {
+      var number = /AIF([123])/.exec(r.reg);
+      f = byReg[r.reg] = { name: cut ? r.name.slice(0, cut.index) : r.name, reg: r.reg, date: iso(entry.date),
+        kind: /Angel/i.test(entry.kind) ? 'Angel' : (/Category (I+)\b/.exec(entry.kind) || [])[1] || (number ? ['I', 'II', 'III'][number[1] - 1] : '') };
+      // Terms copied from third-party lists, or a manager guessed from the fund's name, stay in the sheet.
+      if (!/third-party (list|aggregator|altport)|IFSCA directory|not published on page/i.test(r.remarks)) {
+        f.house = r.house.replace(/ \((IFSC|GIFT City|GIFT IFSC|IFSC Branch)\)$/i, '').replace(/ \(IFSC Branch\)$/i, '');
+        f.currency = r.currency; f.type = r.type; f.nri = r.nri; f.resident = r.resident; f.min = 0; f.tax = tidy(r.tax); f.exit = ''; f.lock = tidy(r.lock); f.redeem = tidy(r.redeem);
+        f.source = link(r.source); f.checked = ''; f.plans = [];
+      }
+      aifs.push(f);
+    }
+    if (!f.plans) return;
+    var m = /USD ([\d,]+)/.exec(r.min), least = m ? Number(m[1].replace(/,/g, '')) : 0, seen = iso(r.source.split(/checked/i).pop());
+    var p = { plan: cut ? cut[1].replace(/^Class /, '') : '', min: least, minText: tidy(r.min), cost: tidy(r.cost), exit: tidy(r.exit), id: r.id };
+    if (least && least < 150000 && /accredited/i.test(r.min + r.name)) p.accredited = true;
+    // IFSCA sets USD 150,000 for everyone who is not an accredited investor, so smaller classes do not set the fund's minimum.
+    if (least >= 150000 && (!f.min || least < f.min)) f.min = least;
+    if (seen > f.checked) f.checked = seen;
+    if (p.exit && !f.exit) f.exit = p.exit;
+    f.plans.push(p);
+    if (r.id) classOf[r.id] = p;
+  });
+  if (tabs.nav && tabs.nav.length) {
+    rows(tabs.nav, { date: 'Date', nav: 'NAV', source: 'Source link', id: 'Scheme ID' }).forEach(function (r) {
+      var p = classOf[r.id], day = iso(r.date), value = Number(r.nav);
+      if (p && day && value > 0 && (!p.navDate || day > p.navDate)) { p.nav = value; p.navDate = day; p.navSource = link(r.source); }
+    });
+  }
+  aifs.sort(function (a, b) { return a.date === b.date ? (a.name < b.name ? -1 : 1) : a.date < b.date ? 1 : -1; });
 
   // Deposit rates only where the figures came from the bank itself.
   var banks = rows(tabs.banks, {
@@ -156,8 +205,8 @@ function buildExport(tabs) {
 
   return {
     made: new Date().toISOString().slice(0, 10),
-    counts: { managers: managers.length, retailFunds: funds.length, banks: banks.filter(function (r) { return !/Securities/.test(r.bank); }).length, banksWithRates: rated.length, insurers: Object.keys(insurers).length, insurancePlans: plans },
-    funds: funds, deposits: deposits, usd: usd, managers: managers, news: news, market: market
+    counts: { managers: managers.length, retailFunds: funds.length, aifs: aifs.length, banks: banks.filter(function (r) { return !/Securities/.test(r.bank); }).length, banksWithRates: rated.length, insurers: Object.keys(insurers).length, insurancePlans: plans },
+    funds: funds, aifs: aifs, deposits: deposits, usd: usd, managers: managers, news: news, market: market
   };
 }
 

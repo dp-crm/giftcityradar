@@ -9,6 +9,7 @@ Static website about GIFT City investment products, for GitHub Pages. No librari
 | `site.json` | Site address, operator name, ARN, contact email, and `live` |
 | `data/` | Public JSON exported from the Google Sheets. Do not edit by hand |
 | `src/funds.js`, `src/guides.js` | Words for the fund pages and guides |
+| `src/aif.js` | AIFs: words for the documented ones, their pages, and the full list |
 | `src/static.js`, `src/home.js`, `src/extra.js` | Lists, rates, tools and plain pages; the home page; Compare, Fund houses and Glossary |
 | `src/css/base.css` | The SIF Radar design in navy and gold. `site.css` and `home.css` add what is special here |
 | `src/js/` | Page behaviour |
@@ -31,6 +32,8 @@ The sheets stay private. `Export.gs` hands out only the approved columns, and a 
 The update stops and changes nothing if a tab is empty, a count drops by more than 20%, a rate looks impossible, or an email, phone number or sheet ID appears.
 
 Deposit rates come from two places: sheet rows whose "Source type" starts with "Bank's own", and `data/deposits-other.json`, kept by hand for banks whose rates reached us from a private source. The site marks those "Private source" and never names the source. Once the sheet has a bank's own rates, they replace the private ones by themselves. A new retail fund joins the list by itself. It gets its own page once its words are added in `src/funds.js`.
+
+AIFs (funds for large investors) come from the same "Investment Schemes" tab. A row is sent only when its Structure is AIF and the column "IFSCA registration no." holds a number that is also in the "Fund Management Entities" tab. That column fills itself by matching the name, so type the number only when it stays empty. Terms such as the minimum are sent only when they come from the fund house, a bank or a distributor's own papers. Rows based on a third-party list show the name, category, number and date. An AIF gets its own page once its words are added in `src/aif.js`. The build stops if a fund named there leaves the sheet.
 
 ## Calculate returns and ranks in the sheet
 

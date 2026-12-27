@@ -94,9 +94,9 @@ off.forEach(f => removeEventListener('who', f)); off = []; marks();
     const rows = all('#fundlist tbody tr');
     const mine = () => { $('live').value = H.dataset.who || ''; $('live').dispatchEvent(new Event('change', { bubbles: true })); }; when(mine); if (H.dataset.who) $('live').value = H.dataset.who;
     on($('fundfilter'), () => {
-      const q = $('q').value.trim().toLowerCase(), who = $('live').value, kind = $('kind').value, max = +$('min').value; let n = 0;
+      const q = $('q').value.trim().toLowerCase(), who = $('live').value, kind = $('kind').value, max = +$('min').value, cls = $('cls').value; let n = 0;
       for (const r of rows) {
-        const ok = (!q || r.cells[0].textContent.toLowerCase().includes(q)) && (!who || r.dataset[who] == 'Yes') && (!kind || r.dataset.type == kind) && (!max || (+r.dataset.min && +r.dataset.min <= max));
+        const ok = (!q || r.cells[0].textContent.toLowerCase().includes(q)) && (!who || r.dataset[who] == 'Yes') && (!kind || r.dataset.type == kind) && (!cls || r.dataset.cls == cls) && (!max || (+r.dataset.min && +r.dataset.min <= max));
         r.hidden = !ok; n += ok;
       }
       $('fundcount').textContent = n + (n == 1 ? ' fund' : ' funds') + (who ? `, where the fund house says ${who == 'nri' ? 'NRIs' : 'residents'} can invest. Choose “Anywhere” to see all ${rows.length}.` : ''); $('nofund').hidden = n > 0; $('fundlist').hidden = !n;
@@ -105,11 +105,12 @@ off.forEach(f => removeEventListener('who', f)); off = []; marks();
 
   // Lists with a search box and selects: fund managers, banks and news
   for (const f of all('form[data-list]')) {
-    const id = f.dataset.list, box = $(id), rows = all('tbody tr, :scope > li', box);
+    const id = f.dataset.list, box = $(id), rows = all('tbody tr, :scope > li', box), find = () => { const m = /^#q=(.+)/.exec(location.hash), q = $(id + '-q'); if (!m || !q) return; q.value = decodeURIComponent(m[1]); q.dispatchEvent(new Event('input', { bubbles: true })); f.scrollIntoView({ block: 'center' }); };
+    addEventListener('hashchange', find); setTimeout(find);
     on(f, () => {
       let n = 0; const cap = +f.dataset.latest || 0, all0 = all('[data-by]', f).every(e => !e.value.trim());
       for (const r of rows) { const ok = all('[data-by]', f).every(e => { const v = e.value.trim(); return !v || (e.dataset.by == 'q' ? (r.cells ? r.cells[0] : r).textContent.toLowerCase().includes(v.toLowerCase()) : r.dataset[e.dataset.by] == v); }); n += ok; r.hidden = !ok || (cap && all0 && n > cap); }
-      $(id + '-n').textContent = cap && all0 && n > cap ? `Latest ${cap} of ${n} ${f.dataset.many}. Choose a month, year or topic to see older ones.` : `${n} ${n == 1 ? f.dataset.one : f.dataset.many}`; $(id + '-0').hidden = n > 0; box.hidden = !n;
+      $(id + '-n').textContent = cap && all0 && n > cap ? `Latest ${cap} of ${n} ${f.dataset.many}. ${f.dataset.more || 'Choose a month, year or topic to see older ones.'}` : `${n} ${n == 1 ? f.dataset.one : f.dataset.many}`; $(id + '-0').hidden = n > 0; box.hidden = !n;
     });
   }
 
@@ -198,9 +199,9 @@ off.forEach(f => removeEventListener('who', f)); off = []; marks();
     if (H.dataset.who) $('cw').value = H.dataset.who; when(() => { if (H.dataset.who) { $('cw').value = H.dataset.who; $('cw').dispatchEvent(new Event('change', { bubbles: true })); } });
     on($('cii').querySelector('form'), () => {
       const w = $('cw').value, at = $('cc').value, r = w == 'res'; $('cc').closest('.f').hidden = r;
-      const no = f => !r && (D.bar[f[0]] || []).includes(at), L = D.f.filter(f => (r ? f[3] : f[2]) && !no(f)), X = D.f.filter(f => (r ? f[3] : f[2]) && no(f));
+      const no = f => !r && (D.bar[f[0]] || []).includes(at), L = D.f.filter(f => (r ? f[3] : f[2]) && !no(f)), X = [...D.f, ...D.g].filter(f => (r ? f[3] : f[2]) && no(f)), G = D.g.filter(f => (r ? f[3] : f[2]) && !no(f));
       const li = f => `<li><a href="${link(`fund/${f[0]}/`)}">${f[1].replace(/&/g, '&amp;')}</a>, ${f[4] ? 'global' : 'India-focused'}${f[5] ? `, from ${usd(f[5])}` : ''}</li>`;
-      $('ciiout').innerHTML = `<p class="verdict">${r ? 'You can use the global funds below, short dollar deposits and some insurance plans.' : 'You can use the funds below, dollar deposits and some insurance plans.'}</p><div class="elig"><h3>${L.length} funds we have checked in full</h3><ul class="b">${L.map(li).join('')}</ul>${w == 'oci' ? '<p>These name NRIs. Ask each fund house to confirm for an OCI or a foreign citizen.</p>' : ''}${X.length ? `<p>Not open where you live: ${X.map(f => f[1]).join(', ')}.</p>` : ''}<h3>Deposits</h3><p>${r ? 'Only below 180 days, and only at banks that accept residents.' : w == 'nri' ? 'From 7 days to 5 years, and longer at a few banks.' : 'Most banks we read accept OCIs. Some also accept other foreign citizens.'} <a href="${link('fd-rates/')}">See the rates</a></p><h3>Tax and limits</h3><p>${r ? 'You can send up to USD 250,000 in a financial year. Above ₹10 lakh, your bank collects 20% TCS, which you adjust in your return.' : notes[at]}</p></div>`;
+      $('ciiout').innerHTML = `<p class="verdict">${r ? 'You can use the global funds below, short dollar deposits and some insurance plans.' : 'You can use the funds below, dollar deposits and some insurance plans.'}</p><div class="elig"><h3>${L.length} retail funds we have checked in full</h3><ul class="b">${L.map(li).join('')}</ul>${w == 'oci' ? '<p>These name NRIs. Ask each fund house to confirm for an OCI or a foreign citizen.</p>' : ''}${X.length ? `<p>Not open where you live: ${X.map(f => f[1]).join(', ')}.</p>` : ''}<h3>${G.length} AIFs, if you have USD 150,000 or more</h3><ul class="b">${G.map(li).join('')}</ul><h3>Deposits</h3><p>${r ? 'Only below 180 days, and only at banks that accept residents.' : w == 'nri' ? 'From 7 days to 5 years, and longer at a few banks.' : 'Most banks we read accept OCIs. Some also accept other foreign citizens.'} <a href="${link('fd-rates/')}">See the rates</a></p><h3>Tax and limits</h3><p>${r ? 'You can send up to USD 250,000 in a financial year. Above ₹10 lakh, your bank collects 20% TCS, which you adjust in your return.' : notes[at]}</p></div>`;
     });
   }
 }

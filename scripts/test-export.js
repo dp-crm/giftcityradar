@@ -3,12 +3,14 @@ const assert = require('assert'), fs = require('fs'), path = require('path');
 const mod = { exports: {} };
 new Function('module', fs.readFileSync(path.join(__dirname, '../apps-script/Export.gs'), 'utf8'))(mod);
 const { buildExport } = mod.exports, { problems } = require('./update-data');
-const head = ['Scheme name', 'Fund House', 'Currency', 'Type (Inbound/Outbound)', 'NRI/OCI/Foreign Nationals allowed (Yes/No)', 'Residents allowed (Yes/No)', 'Minimum investment', 'Structure (Retail/AIF)', 'Taxation (Fund level/No tax)', 'Website link', 'Expense Ratio', 'NAV frequency', 'NAV source link', 'NAV format', 'Source / Last verified', 'Exit load', 'Lock-in', 'Redemption frequency', 'Remarks', 'Scheme ID'];
-const row = (name, kind, id) => [name, 'House (IFSC)', 'USD', 'Outbound', '', 'Yes', 'USD 5,000', kind, 'Fund level (FAQ: x)', 'https://a.example/', 'Up to 1%', '', '', '', 'https://a.example/x | checked 15-Dec-2026', '1% within 1 year (verify)', '', '', 'PRIVATE NOTE someone@example.com', id];
+const head = ['Scheme name', 'Fund House', 'Currency', 'Type (Inbound/Outbound)', 'NRI/OCI/Foreign Nationals allowed (Yes/No)', 'Residents allowed (Yes/No)', 'Minimum investment', 'Structure (Retail/AIF)', 'Taxation (Fund level/No tax)', 'Website link', 'Expense Ratio', 'NAV frequency', 'NAV source link', 'NAV format', 'Source / Last verified', 'Exit load', 'Lock-in', 'Redemption frequency', 'Remarks', 'Scheme ID', 'IFSCA registration no.'];
+const row = (name, kind, id, reg = '', note = 'PRIVATE NOTE someone@example.com', min = 'USD 5,000') => [name, 'House (IFSC)', 'USD', 'Outbound', '', 'Yes', min, kind, 'Fund level (FAQ: x)', 'https://a.example/', 'Up to 1%', '', '', '', 'https://a.example/x | checked 15-Dec-2026', '1% within 1 year (verify)', '', '', note, id, reg];
 const tabs = {
-  schemes: [head, row('One Fund - Direct Plan', 'Retail', 'GC-1'), row('One Fund - Class A (Regular)', 'Retail', 'GC-2'), row('Big AIF', 'AIF', 'GC-3')],
+  schemes: [head, row('One Fund - Direct Plan', 'Retail', 'GC-1'), row('One Fund - Class A (Regular)', 'Retail', 'GC-2'), row('Big AIF', 'AIF', 'GC-3'),
+    row('D Fund - Class A', 'AIF', 'GC-4', 'IFSC/AIF2/1', undefined, 'Above USD 150,000'), row('D Fund - Class AR', 'AIF', 'GC-5', 'IFSC/AIF2/1', undefined, 'USD 50,000 (accredited investors)'),
+    row('C Fund', 'AIF', 'GC-6', 'IFSC/AIF3/2', 'Third-party list only. PRIVATE'), row('Unknown', 'AIF', 'GC-7', 'IFSC/AIF3/999')],
   nav: [['Scheme name', 'Date', 'NAV', 'Currency', 'Source link', 'Last verified', 'NAV type / note', 'Class / plan', 'NAV basis (x)', 'Fund house', 'Scheme ID'],
-    ['One', '22-Dec-2026', '10.5', 'USD', '', '', '', '', 'Single NAV', '', 'GC-1'], ['One', '03-Dec-2026', '9', 'USD', '', '', '', '', 'Single NAV', '', 'GC-1']],
+    ['One', '22-Dec-2026', '10.5', 'USD', '', '', '', '', 'Single NAV', '', 'GC-1'], ['D', '23-Dec-2026', '11', 'USD', 'https://a.example/nav', '', '', '', '', '', 'GC-5'], ['One', '03-Dec-2026', '9', 'USD', '', '', '', '', 'Single NAV', '', 'GC-1']],
   banks: [['Bank', 'USD Savings rate', '7 days to <1 month', '1 to <3 months', '3 to <6 months', '6 to <9 months', '9 to <12 months', '1 to <2 years', '2 to <3 years', '3 to 5 years', 'Currency', 'Rates as on', 'Source address (bank site)', 'Source address (other public source)', 'Source type', 'Remarks'],
     ['Own', '', '3', '4.1-4.5', '4', '', '', '', '', '', 'USD', '1-Dec-2026', 'https://b.example/', '', "Bank's own site", 'x'], ['Copied', '', '3', '4', '4', '', '', '', '', '', 'USD', '1-Dec-2026', '', '', 'Other website', 'x']],
   entities: [['S.No', 'Entity Name', 'Category', 'Sub Category', 'Registration / Authorisation No.', 'Date of Registration', 'Contact Person', 'Email', 'Website'], ['1', 'A LLP (IFSC Branch)', 'x', 'Registered FME (Retail)', 'R/1', '01-May-2025', 'PRIVATE Person', 'p@example.com', 'https://m.example/'], ['2', 'A LLP', 'x', 'Portfolio Management Services', 'R/9', '01-May-2025', '', ''], ['3', 'B', 'x', 'Category II AIF', 'IFSC/AIF2/1', '01-May-2025', '', ''], ['4', 'C Fund', 'x', 'Registered FME (Non-Retail)', 'IFSC/AIF3/2', '01-May-2025', '', '']],
@@ -27,12 +29,17 @@ assert.deepEqual([x.counts.managers, x.counts.banksWithRates, x.counts.insurers,
 assert.deepEqual(x.managers, [{ name: 'A LLP (IFSC Branch)', kind: 'Retail', reg: 'R/1', date: '2025-05-01', pms: true, site: 'https://m.example/' }]);
 assert.equal(x.news.length, 1); assert.deepEqual(x.news[0].details, ['First.', 'Second.']); assert.deepEqual(x.news[0].related, ['funds', 'insurance']);
 assert.deepEqual([x.market[1].investors, x.market[0].bank], [25039, 120.69]);
-assert(!/PRIVATE|@|AIF/.test(JSON.stringify(x)), 'private text left the sheet');
+// AIFs: only those with a number in the directory, classes together, and no terms from third-party lists
+assert.deepEqual(x.aifs.map(f => [f.name, f.kind, f.date]), [['C Fund', 'III', '2025-05-01'], ['D Fund', 'II', '2025-05-01']]);
+assert.deepEqual(x.aifs[0], { name: 'C Fund', reg: 'IFSC/AIF3/2', date: '2025-05-01', kind: 'III' });
+assert.equal(x.aifs[1].min, 150000); assert.deepEqual(x.aifs[1].plans.map(p => [p.plan, p.min, !!p.accredited, p.nav]), [['A', 150000, false, undefined], ['AR', 50000, true, 11]]);
+assert.equal(x.counts.aifs, 2);
+assert(!/PRIVATE|@|Big AIF|Unknown/.test(JSON.stringify(x)), 'private text left the sheet');
 assert.deepEqual(problems(x, {}), []);
 const spoil = f => { const y = JSON.parse(JSON.stringify(x)); f(y); return problems(y, { funds: Array(1), deposits: [], usd: [] }).length; };
 assert(spoil(y => y.funds[0].house = 'a@b.com')); assert(spoil(y => y.funds[0].house = '+971 50 123')); assert(spoil(y => y.funds[0].site = '1' + 'a'.repeat(43)));
 assert(spoil(y => y.news[0].slug = 'Bad Address')); assert(spoil(y => y.market[1].retail = null)); assert(spoil(y => y.managers[0].date = ''));
-assert(spoil(y => y.funds = [])); assert(spoil(y => y.usd[0][1] = 9)); assert(spoil(y => y.deposits[0].rates[0] = [55]));
+assert(spoil(y => y.aifs[1].reg = y.aifs[0].reg)); assert(spoil(y => y.aifs[0].date = '')); assert(spoil(y => y.funds = [])); assert(spoil(y => y.usd[0][1] = 9)); assert(spoil(y => y.deposits[0].rates[0] = [55]));
 // moving a column must not matter
 const swap = a => a.map(r => [r[1], r[0], ...r.slice(2)]);
 assert.deepEqual(buildExport({ ...tabs, schemes: swap(tabs.schemes) }).funds, x.funds);

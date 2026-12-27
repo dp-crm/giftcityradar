@@ -1,6 +1,7 @@
 {
  "managers": 244,
  "retailFunds": 24,
+ "aifs": 435,
  "banks": 41,
  "banksWithRates": 18,
  "insurers": 10,

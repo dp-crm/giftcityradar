@@ -25,6 +25,11 @@ function problems(x, old) {
     drop('Fund manager websites', sites(x.managers), sites(old.managers));
     for (const m of x.managers) if (!m.name || !/^\d{4}-\d\d-\d\d$/.test(m.date)) bad.push(`Fund manager row looks wrong: ${m.name || 'no name'}`);
   }
+  if (x.aifs?.length) {
+    drop('AIFs', x.aifs.length, old.aifs?.length || 1);
+    drop('AIFs with terms', x.aifs.filter(f => f.plans).length, old.aifs?.filter(f => f.plans).length || 1);
+    for (const [i, f] of x.aifs.entries()) if (!f.name || !f.kind || !/AIF\d/.test(f.reg) || !/^\d{4}-\d\d-\d\d$/.test(f.date) || x.aifs.findIndex(g => g.reg === f.reg) !== i) bad.push(`AIF row looks wrong: ${f.name || 'no name'}`);
+  }
   for (const [i, n] of (x.news || []).entries()) {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(n.slug) || x.news.findIndex(y => y.slug === n.slug) !== i) bad.push(`News page address is missing, repeated or has wrong letters: ${n.headline}`);
     if (!/^\d{4}-\d\d-\d\d$/.test(n.date) || !/^\d{4}-\d\d-\d\d$/.test(n.added)) bad.push(`News date is missing: ${n.headline}`);
@@ -54,8 +59,10 @@ async function main() {
   try { x = JSON.parse(body); } catch { throw new Error('The sheet export did not send data. Check that the web app is deployed for "Anyone".'); }
   // An Export.gs from before the website column was read sends no "site", so the saved ones stay.
   if (x.managers && !x.managers.some(m => 'site' in m)) for (const m of x.managers) m.site = (read('managers') || []).find(o => o.name === m.name)?.site || '';
-  // The last three arrive only after the newer Export.gs is in place. Until then the saved files stay.
-  const names = ['funds', 'deposits', 'usd', 'counts', ...['managers', 'news', 'market'].filter(n => x[n]?.length)], old = Object.fromEntries(names.map(n => [n, read(n)]));
+  // An Export.gs from before the AIFs were added sends none, so the saved list and its count stay.
+  if (!x.aifs?.length) { delete x.aifs; const n = (read('aifs') || []).length; if (n) x.counts.aifs = n; }
+  // The last four arrive only after the newer Export.gs is in place. Until then the saved files stay.
+  const names = ['funds', 'deposits', 'usd', 'counts', ...['aifs', 'managers', 'news', 'market'].filter(n => x[n]?.length)], old = Object.fromEntries(names.map(n => [n, read(n)]));
   const bad = problems(x, old);
   if (bad.length) throw new Error('Nothing was changed.\n- ' + bad.join('\n- '));
   x.usd.sort((a, b) => a[0] < b[0] ? -1 : 1);
