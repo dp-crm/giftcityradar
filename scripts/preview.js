@@ -3,7 +3,7 @@ const fs = require('fs');
 module.exports = ({ pages, header, footer, bottom, early, inner, hcss, assets, brand }, out) => {
   fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true }); assets(out);
   const slug = p => p.replace(/\/$/, '').replace(/[^a-z0-9]+/g, '-') || 'home', known = new Set(pages.map(p => p.path));
-  const link = s => s.replace(/href="@\/([^"]*)"/g, (m, x) => known.has(x) ? `href="#p-${slug(x)}"` : `href="${x}"`).replace(/="@\//g, '="');
+  const link = s => s.replace(/href="@\/([^"]*)"/g, (m, x) => { const u = x.split('#')[0]; return known.has(u) ? `href="#p-${slug(u)}"` : `href="${x}"`; }).replace(/="@\//g, '="');
   const home = pages.find(p => p.path == ''), rest = Object.fromEntries(pages.filter(p => p.path && p.path != '404').map(p => [slug(p.path), [brand(p.title), link(inner(p))]]));
   fs.writeFileSync(out + '/pages.js', 'window.PAGES=' + JSON.stringify(rest).replace(/<\/script/g, '<\\/script') + ';');
   fs.writeFileSync(out + '/index.html', link(`<!DOCTYPE html>

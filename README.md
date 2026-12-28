@@ -13,6 +13,7 @@ Static website about GIFT City investment products, for GitHub Pages. No librari
 | `src/static.js`, `src/home.js`, `src/extra.js` | Lists, rates, tools and plain pages; the home page; Compare, Fund houses and Glossary |
 | `src/css/base.css` | The SIF Radar design in navy and gold. `site.css` and `home.css` add what is special here |
 | `src/js/` | Page behaviour |
+| `src/links.js` | Highlighted links inside sentences: which topic, fund or bank name opens which page. First mention only, at most 12 a page. Explain a topic in full on that one page and link to it from the others |
 | `docs/` | The finished site. Written by `build.js`, never edited |
 | `apps-script/Export.gs` | Script to paste into the Google Sheet |
 | `scripts/` | Data update and its checks |

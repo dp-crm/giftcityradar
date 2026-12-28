@@ -118,3 +118,7 @@ html body .gfl .fmr{padding:11px 0}.gfb{display:flex;flex-wrap:wrap;gap:10px;mar
 @media(min-width:721px){.bar.b5{grid-template-columns:repeat(4,1fr)}.bar.b5 .f:first-child{grid-column:1/-1}}@media(min-width:1000px){.bar.b5{grid-template-columns:2fr repeat(4,1fr)}.bar.b5 .f:first-child{grid-column:auto}}@media(max-width:720px){.bar.b5 .f:first-child{grid-column:1/-1}}
 /* home fund list: the first 12 for the chosen side, the rest on the full list page */
 html[data-who="res"] .gfl .fmr:nth-child(n+13 of [data-res="Yes"]),html[data-who="nri"] .gfl .fmr:nth-child(n+13 of [data-nri="Yes"]){display:none!important}
+/* highlighted topic links inside sentences */
+html body main a.tl{color:var(--accent-d);background:var(--accent-s);border-radius:4px;padding:1px 3px;margin:0 -2px;font-weight:500;text-decoration:underline 1px;text-decoration-color:var(--accent);text-underline-offset:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}html body main a.tl:hover{color:var(--ink);text-decoration-thickness:2px}
+.prose h2[id],.gloss>div{scroll-margin-top:160px}html.mm :is(.prose h2[id],.gloss>div){scroll-margin-top:180px}
+html[data-who="nri"] .cmp td:nth-child(2) a.tl,html[data-who="res"] .cmp td:nth-child(3) a.tl{background:var(--bg)}
