@@ -24,7 +24,7 @@ module.exports = c => {
   const how = k => managers.filter(m => m.kind == k).length;
 
   /* ---- fund managers ---- */
-  const kinds = [['Retail', 'May run funds for ordinary investors, and every other type too.'], ['Non-retail', 'May run AIFs and portfolio services, which have higher minimums.'], ['Authorised', 'May run venture capital funds and angel funds only.']];
+  const kinds = [['Retail', 'May run funds for ordinary investors, and every other type too.'], ['Non-retail', 'May run AIFs and portfolio services, which have higher minimums.'], ['Authorised', 'May run venture capital funds, angel funds and family investment funds.']];
   const houseOf = m => { const h = housePage.find(([r]) => r.test(m.name)); return h && houseSlug(h[1]); };
   const mRows = managers.map(m => ({ ...m, n: nice(m.name) })).sort((a, b) => a.n.toLowerCase() < b.n.toLowerCase() ? -1 : 1);
   const newest = [...mRows].sort((a, b) => a.date < b.date ? 1 : -1)[0];
