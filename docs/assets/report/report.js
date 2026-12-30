@@ -103,7 +103,7 @@ const chart = e => { const t0 = +e.dataset.t, pts = e.dataset.v.split(' ').map(x
 const ladder = e => ({ t: 'table', bold: 1, head: ['Part', 'You receive', 'Free in', 'Rate'], rows: all('li', e).map(l => { const s = all('b,span', l).map(text); return [s[0], s[1], s[2].replace('Free in ', ''), s[3]]; }) });
 function walk(e, out = []) {
   for (const c of e.children) {
-    if (/^(H1|FORM|SCRIPT|NAV|BUTTON|svg|STYLE)$/i.test(c.tagName) || c.matches('.go2,.crumb,.disc,.hw3,.btn,.tags,.chips,.sub,.lead,.lbH,.s.dark,.accl,.navr,figure.chart') || c.hidden || (c.matches('section') && $('.go2', c))) continue;
+    if (/^(H1|FORM|SCRIPT|NAV|BUTTON|svg|STYLE)$/i.test(c.tagName) || c.matches('.go2,.crumb,.disc,.hw3,.btn,.tags,.chips,.sub,.lead,.lbH,.s.dark,.accl,.navr,.ask,figure.chart') || c.hidden || (c.matches('section') && $('.go2', c))) continue;
     if (c.matches('details')) { out.push({ t: 'h', x: text($('h2', c)) }); walk(c.lastElementChild, out); }
     else if (c.tagName == 'H2') out.push({ t: 'h', x: text(c) }); else if (c.tagName == 'H3') out.push({ t: 'b', x: text(c) });
     else if (c.tagName == 'P') { const x = text(c); if (x) out.push({ t: c.matches('.note,.cap,.sm,.by,.srcn') ? 'small' : 'p', x }); }

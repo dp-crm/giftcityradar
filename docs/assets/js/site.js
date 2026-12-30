@@ -33,14 +33,22 @@ function restore() {
   // Twice: choosing a bank or a country can refill the boxes after it
   for (const c of l) { put(c); c.dispatchEvent(new Event('change', { bubbles: true })); } l.forEach(put); for (const c of l) c.dispatchEvent(new Event('input', { bubbles: true }));
 }
+// A link someone sends also carries the minute it was made ("sh"). For 24 hours it opens with the sender's choices. After that the page still opens, with a button that brings them back.
+const HOURS = 24, sendUrl = () => { const u = pageUrl(); return !window.pageLink && u.includes('?') ? u + '&sh=' + Math.floor(Date.now() / 6e4).toString(36) : u; };
+function sentLink() {
+  const q = new URLSearchParams(location.search), t = parseInt(q.get('sh'), 36) * 6e4; if (!q.has('sh')) return; q.delete('sh');
+  const at = location.pathname, old = !(Date.now() - t < HOURS * 36e5), same = at + '?' + q.toString().replace(/%2C/g, ','); history.replaceState(null, '', old ? at : same); if (!old) return;
+  const p = document.createElement('p'), s = document.createElement('span'), a = document.createElement('a'), on = t > 17e11 && t < Date.now() ? ' on ' + new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace('Sept', 'Sep') : '';
+  p.className = 'srcn'; a.href = same; a.textContent = 'Show what was shared'; s.append(`This link was sent${on}. Its choices were kept for ${HOURS} hours, so the page is open without them. `, a, ', with the latest figures.'); p.append(s); document.querySelector('.pgt')?.after(p);
+}
 const age = d => Math.floor((Date.now() - Date.parse(d)) / 864e5);
 function shareText() {
-  const u = pageUrl(), end = '\n' + u + '\n\nFor education only. Not advice.', h = document.querySelector('#main h1')?.textContent.trim() || document.title, say = document.querySelector('#main .verdict')?.textContent.trim();
+  const u = sendUrl(), end = '\n' + u + '\n\nFor education only. Not advice.', h = document.querySelector('#main h1')?.textContent.trim() || document.title, say = document.querySelector('#main .verdict')?.textContent.trim();
   if ($('rep')) { const r = read('rep'), n = r.nav && age(r.nav) > OLD ? ` (${age(r.nav)} days old)` : ''; return `*${r.t}*\n${r.w.map(([a, b], i) => `${a}${a == '†' ? '' : ':'} ${b}${a == 'Latest NAV' ? n : ''}`).join('\n')}\n` + end; }
   if ($('cmpf') && picks().length > 1) { const F = read('cmpd').funds; return `*GIFT City funds side by side*\n${picks().map(n => '• ' + F.find(f => f.n == n)?.l).join('\n')}\n` + end; }
   const sub = document.querySelector('#main .sub')?.textContent.trim(); return `*${h}*\n${say && touched ? say : sub || ''}\n` + end;
 }
-const kit = base => kit.p ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = base + 'assets/report/report.js?v=6a06ec7b'; s.onload = () => ok(window.gcrReport); s.onerror = () => { kit.p = null; no(Error('report')); }; document.head.append(s); });
+const kit = base => kit.p ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = base + 'assets/report/report.js?v=f2cee55a'; s.onload = () => ok(window.gcrReport); s.onerror = () => { kit.p = null; no(Error('report')); }; document.head.append(s); });
 const save = f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); };
 async function hand(f) {
   if (!(phone() || matchMedia('(pointer:coarse)').matches) || !navigator.canShare?.({ files: [f] })) { save(f); return toast('Saved in your downloads.'); }
@@ -58,7 +66,7 @@ let busy = false;
 async function share(b, e, base) {
   const k = b.dataset.share;
   if (k == 'wa') { b.href = 'https://wa.me/?text=' + encodeURIComponent(shareText()); return; }
-  if (k == 'link') { const u = pageUrl(); try { if (navigator.share && phone()) await navigator.share({ title: document.title, url: u }); else { await navigator.clipboard.writeText(u); toast('Link copied.'); } } catch (x) { if (x.name != 'AbortError') toast('Could not copy. Copy the address from the browser bar.'); } return; }
+  if (k == 'link') { const u = sendUrl(); try { if (navigator.share && phone()) await navigator.share({ title: document.title, url: u }); else { await navigator.clipboard.writeText(u); toast('Link copied.'); } } catch (x) { if (x.name != 'AbortError') toast('Could not copy. Copy the address from the browser bar.'); } return; }
   if (k == 'pdf' && ('plain' in b.dataset || withAif())) return printPage();
   if (k == 'pic' && withAif()) return toast('Pictures are for retail funds. For an AIF, please share the link.');
   if (k == 'pic' && $('cmpf') && picks().length < 2) return toast('Choose two or three funds first.');
@@ -105,6 +113,7 @@ function shell() {
     const w = e.target.closest('[data-who]'); if (w && w != H) who(w.dataset.who);
     const c = e.target.closest('[data-cmp]'); if (c) { let l = picks(), n = c.dataset.cmp; if (l.includes(n)) l = l.filter(x => x != n); else if (l.length > 2) return toast('You can compare up to three funds. Clear one on the Compare page first.'); else l.push(n); keep('gcrCmp', JSON.stringify(l)); marks(); toast(l.includes(n) ? `Added. ${l.length} of 3 funds on the Compare page.` : 'Removed from Compare.'); }
     const o = e.target.closest('[data-openall]'); if (o) { const d = all('.acc'), on = d.some(x => !x.open); d.forEach(x => { x.open = on; }); o.textContent = on ? 'Close all' : 'Open all'; }
+    const h = e.target.closest('[data-ask]'); if (h) h.href = `https://wa.me/${h.dataset.ask}?text=` + encodeURIComponent(`Hi, I was reading “${document.querySelector('#main h1').textContent.trim()}” on GIFT City Radar and would like to understand it better.\n${pageUrl()}\n\nMy question: `);
     const s = e.target.closest('[data-share]'); if (s) share(s, e, base);
   });
   marks();
@@ -113,7 +122,7 @@ let off = [];
 const when = f => { addEventListener('who', f); off.push(f); };
 
 function start() {
-off.forEach(f => removeEventListener('who', f)); off = []; marks(); oldNav(); touched = false;
+off.forEach(f => removeEventListener('who', f)); off = []; if (!window.pageLink) sentLink(); marks(); oldNav(); touched = false;
 
   if ($('faqL')) {
     const show = k => { for (const b of all('[data-lt]')) b.setAttribute('aria-pressed', b.dataset.lt == k); for (const d of all('[data-lq]')) d.hidden = d.dataset.lq != k; };
