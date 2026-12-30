@@ -32,7 +32,7 @@ module.exports = c => {
   ['rule', 'globe', 'How much can a resident send in a year?', 'Up to USD 250,000 in a financial year for all purposes together, under RBI’s Liberalised Remittance Scheme.', 'how-to-invest-in-gift-city']];
   return [{ path: '', name: 'Home', live: true, title: 'GIFT City Investments for NRIs and Residents', desc: 'GIFT City funds list for NRIs and resident Indians: who can invest, minimums, tax and rules in plain words, with a source and date for each figure.',
     body: `
-<div class="hero flying"><picture><source media="(max-width:767px)" srcset="@/assets/zoom/img/still-tall.webp"><img class="pic" src="@/assets/zoom/img/still-wide.webp" alt="" width="1600" height="900" loading="lazy"></picture>
+<div class="hero flying"><picture><source media="(max-width:767px)" data-srcset="@/assets/zoom/img/still-tall.webp"><img class="pic" data-src="@/assets/zoom/img/still-wide.webp" alt="" width="1600" height="800"></picture>
 <canvas id="zoom" role="img" aria-label="A flight from space down to India, Gujarat and Gandhinagar, then along a street in GIFT City to GIFT One and GIFT Two"></canvas>
 <div class="say hw lq-head"><h1 class="hero-h">Explore <span class="hgr">Global Investment</span> Opportunities</h1><p class="htag"><span>Global.</span> <span>Investment.</span> <span>Simplified.</span></p><p class="hero-p">Discover investment opportunities across GIFT City, designed for NRIs, resident Indians and global investors.</p><div class="cta"><a class="btn btn-p" href="#who" data-who="nri">I am an NRI</a><a class="btn btn-g" href="#who" data-who="res">I am a Resident Indian</a></div></div>
 <i class="pin"></i><div id="place" aria-hidden="true"></div>
