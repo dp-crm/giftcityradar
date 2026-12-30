@@ -1,0 +1,5 @@
+[
+  { "date": "2026-12-30", "page": "learn/", "name": "Learn", "was": "A line said the dollar deposit rates came from the banks’ own sites. Four of the banks’ rates came from a private source.", "now": "The line now says that each rate has its source and date. Every rate from a private source is marked †." },
+  { "date": "2026-12-30", "page": "lab/fd-calculator/", "name": "FD calculator", "was": "For those four banks, the calculator said the rate was filled from the bank’s sheet.", "now": "It now says the rate is from a private source, and asks you to double check with the bank." },
+  { "date": "2026-12-30", "page": "fund/jioblackrock-world-equity/", "name": "JioBlackRock Advantage World Equity Fund", "was": "The page called the yearly cost indicative and relied on a news report.", "now": "We read the minimum, cost and exit charge on the fund house’s own page. The figures are the same." }
+]

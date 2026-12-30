@@ -15,7 +15,7 @@ module.exports = ({ pages, header, footer, bottom, early, inner, hcss, assets, b
 const go=k=>{const p=PAGES[k];if(k!='home'&&!p)return;const at=!p;g.hidden=at;if(at){g.innerHTML='';document.title=t;m.prepend(h)}else{h.remove();g.innerHTML=p[1];document.title=p[0];startPage()}
 for(const a of document.querySelectorAll('#tabs a'))a.hash=='#p-'+k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
 for(const x of document.querySelectorAll('#tabs .ng'))x.classList.toggle('on',!!x.querySelector('[aria-current]')||(k.startsWith('fund-')&&x.textContent.includes('Fund screener')));
-for(const a of document.querySelectorAll('.bnav a')){const s=a.hash.slice(3);k==s||k.startsWith(s+'-')||(s=='funds'&&k.startsWith('fund-'))||(s=='lab'&&k.startsWith('tools-'))?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}scrollTo({top:0,behavior:'instant'})};
+for(const a of document.querySelectorAll('.bnav a')){const s=a.hash.slice(3);k==s||(k.startsWith(s+'-')&&k!='lab-compare')||(s=='funds'&&k.startsWith('fund-'))||0?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}scrollTo({top:0,behavior:'instant'})};
 document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const k=a.getAttribute('href').slice(1);if(k.startsWith('p-')){e.preventDefault();try{history.pushState(null,'','#'+k)}catch{}go(k.slice(2))}});
 addEventListener('popstate',()=>{const k=location.hash.slice(1);if(!k||k.startsWith('p-'))go(k.slice(2)||'home')});if(location.hash.startsWith('#p-'))go(location.hash.slice(3))}</script></body></html>`));
   console.log('Preview written to ' + out);

@@ -74,9 +74,9 @@ off.forEach(f => removeEventListener('who', f)); off = []; marks();
     const D = read('cmpd'), S = [1, 2, 3].map(i => $('c' + i)), draw = () => {
       const F = S.map(s => D.funds.find(f => f.n == s.value)).filter((f, i, a) => f && a.indexOf(f) == i), out = $('cmpout'); keep('gcrCmp', JSON.stringify(F.map(f => f.n)));
       if (!F.length) { out.innerHTML = '<p class="none">Choose a fund to begin.</p>'; return; }
-      const T = document.createElement('table'), put = (r, t, h, u) => { const c = document.createElement(h ? 'th' : 'td'); if (u) { const a = document.createElement('a'); a.href = window.pageLink ? pageLink(u) : '../' + u; a.textContent = t; c.append(a); } else c.textContent = t || 'Not stated'; if (!t) c.className = 'no'; else c.classList.add('pre'); r.append(c); };
+      const T = document.createElement('table'), put = (r, t, h, u) => { const c = document.createElement(h ? 'th' : 'td'); if (u) { const a = document.createElement('a'); a.href = window.pageLink ? pageLink(u) : '../../' + u; a.textContent = t; c.append(a); } else c.textContent = t || 'Not available yet'; if (!t) c.className = 'no'; else c.classList.add('pre'); r.append(c); };
       const h = T.createTHead().insertRow(); put(h, 'Fact', 1); F.forEach(f => put(h, f.l, 1, f.u)); const B = T.createTBody(); D.rows.forEach((n, i) => { const r = B.insertRow(); put(r, n, 1); F.forEach(f => put(r, f.v[i])); });
-      const w = document.createElement('div'); w.className = 'tw cmt'; w.tabIndex = 0; w.append(T); out.replaceChildren(w);
+      const w = document.createElement('div'); w.className = 'tw cmt'; w.tabIndex = 0; w.append(T); out.replaceChildren(w); if (F.some(f => /^AIF/.test(f.v[1])) && F.some(f => !/^AIF/.test(f.v[1]))) { const p = document.createElement('p'); p.className = 'srcn'; p.textContent = 'You are comparing a retail fund with an AIF. The minimum, the rules and the risks are different, so do not judge them by cost alone.'; out.prepend(p); }
     };
     picks().forEach((n, i) => { S[i].value = n; }); S.forEach(s => s.addEventListener('change', draw)); $('cclear').addEventListener('click', () => { S.forEach(s => { s.value = ''; }); draw(); }); draw();
   }
@@ -91,7 +91,7 @@ off.forEach(f => removeEventListener('who', f)); off = []; marks();
   }
 
   if ($('fundfilter')) {
-    const rows = all('#fundlist tbody tr');
+    const rows = all('.fgrp tbody tr');
     const mine = () => { $('live').value = H.dataset.who || ''; $('live').dispatchEvent(new Event('change', { bubbles: true })); }; when(mine); if (H.dataset.who) $('live').value = H.dataset.who;
     on($('fundfilter'), () => {
       const q = $('q').value.trim().toLowerCase(), who = $('live').value, kind = $('kind').value, max = +$('min').value, cls = $('cls').value; let n = 0;
@@ -99,7 +99,7 @@ off.forEach(f => removeEventListener('who', f)); off = []; marks();
         const ok = (!q || r.cells[0].textContent.toLowerCase().includes(q)) && (!who || r.dataset[who] == 'Yes') && (!kind || r.dataset.type == kind) && (!cls || r.dataset.cls == cls) && (!max || (+r.dataset.min && +r.dataset.min <= max));
         r.hidden = !ok; n += ok;
       }
-      $('fundcount').textContent = n + (n == 1 ? ' fund' : ' funds') + (who ? `, where the fund house says ${who == 'nri' ? 'NRIs' : 'residents'} can invest. Choose “Anywhere” to see all ${rows.length}.` : ''); $('nofund').hidden = n > 0; $('fundlist').hidden = !n;
+      $('fundcount').textContent = n + (n == 1 ? ' fund' : ' funds') + (who ? ` open to ${who == 'nri' ? 'NRIs' : 'residents'}, going by the papers we have. Choose “Anywhere” to see all ${rows.length}.` : ''); $('nofund').hidden = n > 0; for (const g of all('.fgrp')) { const k = all('tbody tr:not([hidden])', g).length; g.hidden = !k; g.querySelector('.cnt').textContent = k; }
     });
   }
 
@@ -125,8 +125,8 @@ off.forEach(f => removeEventListener('who', f)); off = []; marks();
   }
 
   if ($('calc')) {
-    const B = read('banks'), fill = () => { const r = B[$('bank').value].r[{ 1: 5, 2: 6 }[$('yrs').value] ?? 7]; $('g').value = r.length ? Math.min(...r).toFixed(2) : '';
-      $('g-h').textContent = r.length > 1 ? `The bank’s sheet says ${r.map(x => x.toFixed(2)).join(' to ')}` : r.length ? 'Filled from the bank’s sheet' : 'This bank lists no rate for this term'; };
+    const B = read('banks'), fill = () => { const b = B[$('bank').value], own = !b.p, r = b.r[{ 1: 5, 2: 6 }[$('yrs').value] ?? 7]; $('calcpv').hidden = own; $('g').value = r.length ? Math.min(...r).toFixed(2) : '';
+      $('g-h').textContent = r.length > 1 ? `${own ? 'The bank’s sheet' : 'A private source'} says ${r.map(x => x.toFixed(2)).join(' to ')}` : r.length ? (own ? 'Filled from the bank’s sheet' : 'From a private source, not the bank') : 'This bank lists no rate for this term'; };
     $('bank').addEventListener('change', fill); $('yrs').addEventListener('change', fill); fill();
     on($('calc').querySelector('form'), () => {
       const a = val('amt', 1), y = +$('yrs').value, g = val('g', 0, 15), f = val('fc', 0, 15), n = val('nre', 0, 15), x = val('fx', 1, 1000);
@@ -164,7 +164,7 @@ off.forEach(f => removeEventListener('who', f)); off = []; marks();
     $('lw').addEventListener('change', fill); fill();
     const final = (a, r, m) => m <= 12 ? a * (1 + r / 100 * m / 12) : a * grow(r, m / 12, 2);
     on($('lad').querySelector('form'), () => {
-      const a = val('la', 1), months = plans[$('lw').value][$('ls').value || 0][1], b = B[$('lb').value];
+      const a = val('la', 1), months = plans[$('lw').value][$('ls').value || 0][1], b = B[$('lb').value]; $('ladpv').hidden = !b.p;
       if (!(a > 0)) { $('ladout').innerHTML = ''; $('ladsay').textContent = 'Type an amount to see the ladder.'; return; }
       const part = a / months.length, last = months[months.length - 1], rs = months.map(m => b.r[slot(m)].length ? Math.min(...b.r[slot(m)]) : NaN);
       const now = new Date(), when = m => new Date(Date.UTC(now.getFullYear(), now.getMonth() + m, 1)).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });

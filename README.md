@@ -13,6 +13,9 @@ Static website about GIFT City investment products, for GitHub Pages. No librari
 | `src/static.js`, `src/home.js`, `src/extra.js` | Lists, rates, tools and plain pages; the home page; Compare, Fund houses and Glossary |
 | `src/css/base.css` | The SIF Radar design in navy and gold. `site.css` and `home.css` add what is special here |
 | `src/js/` | Page behaviour |
+| `src/trust.js` | Where each fact came from, the † mark, and the words for missing data |
+| `src/risks.js` | Main risks of each fund and the index it is compared with. A fund page cannot be built without an entry here |
+| `src/record.js`, `src/corrections.json` | Data status and Corrections pages. Add every mistake that is fixed to `corrections.json`, newest first |
 | `src/links.js` | Highlighted links inside sentences: which topic, fund or bank name opens which page. First mention only, at most 12 a page. Explain a topic in full on that one page and link to it from the others |
 | `docs/` | The finished site. Written by `build.js`, never edited |
 | `apps-script/Export.gs` | Script to paste into the Google Sheet |
@@ -32,7 +35,7 @@ The sheets stay private. `Export.gs` hands out only the approved columns, and a 
 
 The update stops and changes nothing if a tab is empty, a count drops by more than 20%, a rate looks impossible, or an email, phone number or sheet ID appears.
 
-Deposit rates come from two places: sheet rows whose "Source type" starts with "Bank's own", and `data/deposits-other.json`, kept by hand for banks whose rates reached us from a private source. The site marks those "Private source" and never names the source. Once the sheet has a bank's own rates, they replace the private ones by themselves. A new retail fund joins the list by itself. It gets its own page once its words are added in `src/funds.js`.
+Deposit rates come from two places: sheet rows whose "Source type" starts with "Bank's own", and `data/deposits-other.json`, kept by hand for banks whose rates reached us from a private source. The site marks each of those rates with †, asks the reader to double check with the bank, and never names the source. Once the sheet has a bank's own rates, they replace the private ones by themselves. A new retail fund joins the list by itself. It gets its own page once its words are added in `src/funds.js`.
 
 AIFs come from the same "Investment Schemes" tab. A row is sent only when its Structure is AIF and the column "IFSCA registration no." holds a number that is also in the "Fund Management Entities" tab. That column fills itself by matching the name, so type the number only when it stays empty. Terms such as the minimum are sent only when they come from the fund house, a bank or a distributor's own papers. Rows based on a third-party list show the name, category, number and date. An AIF gets its own page once its words are added in `src/aif.js`. The build stops if a fund named there leaves the sheet.
 

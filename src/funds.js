@@ -1,4 +1,5 @@
 // Our own words for the funds that have a page. Facts such as minimums, costs and NAVs come from data/funds.json.
+// official: the day we read the main facts on the fund house's own page, when the sheet still names another source.
 // key: the fund name in the sheet. like: slugs of two similar funds.
 module.exports = {
 'Parag Parikh IFSC S&P 500 Fund of Fund': { slug: 'ppfas-sp-500-fof', short: 'Parag Parikh S&P 500 Fund of Fund', focus: 'Large US companies',
@@ -79,12 +80,12 @@ module.exports = {
   who: 'NRIs and foreign investors from countries that meet international anti-money-laundering standards can invest. Resident Indians cannot.',
   tax: 'We could not confirm the tax position from the documents we read. Ask the fund house whether tax is paid inside the fund.',
   ask: ['What is the yearly cost? It was not in the presentation we read.', 'Where is the NAV published? We did not find an official daily figure.'], like: ['ppfas-india-flexi-cap', 'absl-india-growth'] },
-'JioBlackRock Advantage World Equity Fund (IFSC)': { slug: 'jioblackrock-world-equity', short: 'JioBlackRock Advantage World Equity Fund', focus: 'Companies worldwide',
+'JioBlackRock Advantage World Equity Fund (IFSC)': { slug: 'jioblackrock-world-equity', official: '2026-12-30', short: 'JioBlackRock Advantage World Equity Fund', focus: 'Companies worldwide',
   sum: 'A dollar route into a BlackRock fund of companies worldwide, for resident Indian investors.',
   what: ['The feeder fund puts its money into the BlackRock Advantage World Equity Fund, which holds companies from many countries. The managers there choose the holdings.', 'The fund began in late 2026, so the GIFT City units have only weeks of history. Look at the BlackRock fund’s own longer record, and remember that record does not include Indian tax or the extra cost here.'],
   who: 'It is offered to eligible Indian investors. We could not confirm whether NRIs can invest.',
   tax: 'Tax on gains is paid inside the fund. Purchase and redemption NAVs are published separately.',
-  ask: ['The cost shown is described as indicative. What is the final figure?', 'There is no exit charge, but does the redemption NAV differ if you leave within two years?'], like: ['dsp-global-equity', 'hdfc-developed-markets'] },
+  ask: ['The fund’s page gives 0.50% a year for the Direct plan, plus 0.40% in the BlackRock fund. Will either change?', 'There is no exit charge, but does the redemption NAV differ if you leave within two years?'], like: ['dsp-global-equity', 'hdfc-developed-markets'] },
 'Franklin US Equity IFSC Fund': { slug: 'franklin-us-equity', short: 'Franklin US Equity IFSC Fund', focus: 'Large US companies',
   sum: 'A dollar route from Franklin Templeton into a Putnam fund that picks large US companies. It is built for resident Indians.',
   what: ['This feeder fund puts its money into the FTGF Putnam US Research Fund. That fund held about USD 10.6 billion on 30 September 2026 and is run by Putnam, a Franklin Templeton company.', 'It is measured against the S&P 500, but it does not copy it. Its analysts choose single companies and avoid large bets on whole sectors. On 30 September 2026 the largest holdings were Nvidia (7.57%), Apple (7.50%), Microsoft (7.19%), Alphabet (4.90%) and Amazon (4.15%). Five companies made up nearly a third of the money.', 'An S&P 500 index fund holds many of the same names at a lower cost. What you pay extra for here is the choosing, so ask how far the portfolio differs from the index.'],
