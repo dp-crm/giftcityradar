@@ -4,8 +4,8 @@
 (() => {
 const here = document.currentScript.src.replace(/report\.js.*/, ''), W = 1080, X = 56, TW = W - 2 * X;
 const PAPER = '#fbf9f4', NAVY = '#14284a', INK = '#1b2433', MUT = '#5b6675', GRID = '#c6ccd6', ZEBRA = '#f0f3f8', GOLD = '#c5a568', CHIP = { Yes: ['#cfdfe8', '#17324f'], None: ['#cfdfe8', '#17324f'], No: ['#f0e3c5', '#5f460f'] };
-// PDF sections: a very light card and a slightly deeper bar for its heading, one pair after another
-const TINT = [['#f1f6fc', '#d9e7f6'], ['#fef9ed', '#f8e8c4'], ['#f1f9f3', '#d5edda'], ['#fdf3f1', '#f8dcd6'], ['#f6f3fc', '#e3dbf4'], ['#eff8f9', '#d0ebed']], LINE = '#dde2ea';
+// PDF sections: light blue, light gold and light grey take turns, all from the logo. With navy that is four colours; Arjun asked for no more (30 Dec 2026)
+const TINT = [['#f1f6fc', '#d9e7f6'], ['#fef9ed', '#f8e8c4'], ['#f6f7f9', '#e4e8ee']], LINE = '#dde2ea';
 const once = {}, keep = (k, f) => once[k] ??= f().catch(e => { delete once[k]; throw e; });
 const script = n => keep(n, () => new Promise((ok, no) => { const s = document.createElement('script'); s.src = here + n; s.onload = ok; s.onerror = () => no(Error(n)); document.head.append(s); }));
 const image = n => keep(n, () => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(Error(n)); i.src = here + n; }));
