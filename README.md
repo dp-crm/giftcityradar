@@ -136,3 +136,9 @@ Sheet IDs, API keys, client or lead data, contact names, emails or phone numbers
 - `data/banks.json` (type and home country) and `data/insurers.json` are kept by hand.
 - News: only rows with Status "Publish" reach the site. A row with something missing stops the nightly update and nothing changes.
 - Pages are built in `src/market.js`.
+
+## NAV history and fund size
+
+- `data/nav-history.json` holds every published NAV by Scheme ID. The nightly run adds the newest NAV of each plan. Once the current `apps-script/Export.gs` is deployed, it also adds days that were written late. Old days are never dropped, and a NAV more than 25% away from the one before it is left out and named in the run's log.
+- `src/nav.js` draws the NAV part of a fund page. A line appears from 10 days of NAV.
+- `src/size.js` holds fund sizes, kept by hand. Only the size of the GIFT City fund itself goes in, with its date and paper. Never the size of the bigger fund underneath.

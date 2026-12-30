@@ -2,7 +2,7 @@
 const assert = require('assert'), fs = require('fs'), path = require('path');
 const mod = { exports: {} };
 new Function('module', fs.readFileSync(path.join(__dirname, '../apps-script/Export.gs'), 'utf8'))(mod);
-const { buildExport } = mod.exports, { problems } = require('./update-data');
+const { buildExport } = mod.exports, { problems, addNavs } = require('./update-data');
 const head = ['Scheme name', 'Fund House', 'Currency', 'Type (Inbound/Outbound)', 'NRI/OCI/Foreign Nationals allowed (Yes/No)', 'Residents allowed (Yes/No)', 'Minimum investment', 'Structure (Retail/AIF)', 'Taxation (Fund level/No tax)', 'Website link', 'Expense Ratio', 'NAV frequency', 'NAV source link', 'NAV format', 'Source / Last verified', 'Exit load', 'Lock-in', 'Redemption frequency', 'Remarks', 'Scheme ID', 'IFSCA registration no.'];
 const row = (name, kind, id, reg = '', note = 'PRIVATE NOTE someone@example.com', min = 'USD 5,000') => [name, 'House (IFSC)', 'USD', 'Outbound', '', 'Yes', min, kind, 'Fund level (FAQ: x)', 'https://a.example/', 'Up to 1%', '', '', '', 'https://a.example/x | checked 15-Dec-2026', '1% within 1 year (verify)', '', '', note, id, reg];
 const tabs = {
@@ -40,6 +40,12 @@ const spoil = f => { const y = JSON.parse(JSON.stringify(x)); f(y); return probl
 assert(spoil(y => y.funds[0].house = 'a@b.com')); assert(spoil(y => y.funds[0].house = '+971 50 123')); assert(spoil(y => y.funds[0].site = '1' + 'a'.repeat(43)));
 assert(spoil(y => y.news[0].slug = 'Bad Address')); assert(spoil(y => y.market[1].retail = null)); assert(spoil(y => y.managers[0].date = ''));
 assert(spoil(y => y.aifs[1].reg = y.aifs[0].reg)); assert(spoil(y => y.aifs[0].date = '')); assert(spoil(y => y.funds = [])); assert(spoil(y => y.usd[0][1] = 9)); assert(spoil(y => y.deposits[0].rates[0] = [55]));
+// NAV history: only published funds leave the sheet, late days are added, a slip is left out
+assert.deepEqual(x.navs, { 'GC-1': [['2026-12-22', 10.5], ['2026-12-03', 9]], 'GC-5': [['2026-12-23', 11]] });
+const hist = { 'GC-1': [['2026-12-02', 9], ['2026-12-10', 9.5]] }, y = JSON.parse(JSON.stringify(x)); y.navs['GC-1'].push(['2026-12-11', 95], ['2026-12-10', 9.6]); y.navs['GC-99'] = [['2026-12-10', 1]];
+assert.equal(addNavs(hist, y).length, 1);
+assert.deepEqual(hist, { 'GC-1': [['2026-12-02', 9], ['2026-12-03', 9], ['2026-12-10', 9.6], ['2026-12-22', 10.5]], 'GC-5': [['2026-12-23', 11]] });
+const old = { 'GC-1': [['2026-12-02', 9]] }; addNavs(old, { ...x, navs: undefined }); assert.equal(old['GC-1'].length, 2);
 // moving a column must not matter
 const swap = a => a.map(r => [r[1], r[0], ...r.slice(2)]);
 assert.deepEqual(buildExport({ ...tabs, schemes: swap(tabs.schemes) }).funds, x.funds);

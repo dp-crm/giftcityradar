@@ -90,6 +90,15 @@ off.forEach(f => removeEventListener('who', f)); off = []; marks();
     $('day').addEventListener('input', show); show();
   }
 
+  // NAV line on a fund page: move or use the arrow keys to read any day
+  for (const P of all('.navp')) {
+    const t0 = +P.dataset.t, V = P.dataset.v.split(' ').map(s => s.split(',').map(Number)), end = V[V.length - 1][0], lo = +P.dataset.lo, hi = +P.dataset.hi, pt = P.querySelector('.pt'), F = P.parentNode, last = V.length - 1; let at = last;
+    const show = i => { at = Math.max(0, Math.min(last, i)); const [d, v] = V[at]; pt.style.left = d / end * 100 + '%'; pt.style.top = (hi - v) / (hi - lo) * 100 + '%'; F.querySelector('.nd').textContent = new Date((t0 + d) * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).replace('Sept', 'Sep'); F.querySelector('.nv').textContent = v.toFixed(4); };
+    P.addEventListener('pointermove', e => { const r = P.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * end; show(V.reduce((b, p, i) => Math.abs(p[0] - x) < Math.abs(V[b][0] - x) ? i : b, 0)); });
+    P.addEventListener('pointerleave', () => show(last));
+    P.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (k) { e.preventDefault(); show(at + k); } }); show(last);
+  }
+
   if ($('fundfilter')) {
     const rows = all('.fgrp tbody tr');
     const mine = () => { $('live').value = H.dataset.who || ''; $('live').dispatchEvent(new Event('change', { bubbles: true })); }; when(mine); if (H.dataset.who) $('live').value = H.dataset.who;

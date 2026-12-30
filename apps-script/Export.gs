@@ -155,6 +155,14 @@ function buildExport(tabs) {
       if (p && day && value > 0 && (!p.navDate || day > p.navDate)) { p.nav = value; p.navDate = day; p.navSource = link(r.source); }
     });
   }
+  // Every NAV of the months read above, so that a day written late still reaches the history: { 'GC-0001': [['2026-12-01', 10.5], ...] }
+  var navs = {};
+  if (tabs.nav && tabs.nav.length) {
+    rows(tabs.nav, { date: 'Date', nav: 'NAV', id: 'Scheme ID' }).forEach(function (r) {
+      var day = iso(r.date), value = Number(r.nav);
+      if ((planOf[r.id] || classOf[r.id]) && day && value > 0) (navs[r.id] = navs[r.id] || []).push([day, value]);
+    });
+  }
   aifs.sort(function (a, b) { return a.date === b.date ? (a.name < b.name ? -1 : 1) : a.date < b.date ? 1 : -1; });
 
   // Deposit rates only where the figures came from the bank itself.
@@ -206,7 +214,7 @@ function buildExport(tabs) {
   return {
     made: new Date().toISOString().slice(0, 10),
     counts: { managers: managers.length, retailFunds: funds.length, aifs: aifs.length, banks: banks.filter(function (r) { return !/Securities/.test(r.bank); }).length, banksWithRates: rated.length, insurers: Object.keys(insurers).length, insurancePlans: plans },
-    funds: funds, aifs: aifs, deposits: deposits, usd: usd, managers: managers, news: news, market: market
+    funds: funds, aifs: aifs, deposits: deposits, usd: usd, managers: managers, news: news, market: market, navs: navs
   };
 }
 
