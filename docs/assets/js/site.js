@@ -17,6 +17,60 @@ const phone = () => H.classList.contains('mm');
 const picks = () => { try { return JSON.parse(saved('gcrCmp') || '[]').slice(0, 3); } catch { return []; } };
 function who(w) { H.dataset.who = w; keep('gcrWho', w); marks(); dispatchEvent(new CustomEvent('who')); }
 function marks() { for (const b of all('.plan [data-who]')) b.setAttribute('aria-pressed', b.dataset.who == H.dataset.who); for (const b of all('[data-cmp]')) { const on = picks().includes(b.dataset.cmp); b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? 'Added' : 'Compare'; } }
+// Sharing. A link carries what the visitor chose on the page. Pictures and PDFs are drawn by assets/report/report.js, loaded on the first tap.
+let touched = false;
+const controls = () => all('#main input[id],#main select[id]'), slugOf = f => (f.u.split('/')[1] || f.n.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
+function pageUrl() {
+  if (window.pageLink) return location.href;
+  const q = new URLSearchParams(), at = location.origin + location.pathname;
+  if ($('cmpf')) { const F = read('cmpd').funds, l = picks().map(n => F.find(f => f.n == n)).filter(Boolean).map(slugOf); if (l.length) q.set('f', l.join(',')); }
+  else if (touched) for (const c of controls()) if (c.value) q.set(c.id, c.value);
+  return q.size ? at + '?' + q.toString().replace(/%2C/g, ',') : at + location.hash;
+}
+function restore() {
+  const q = new URLSearchParams(location.search), l = controls().filter(c => q.has(c.id)), put = c => { const v = q.get(c.id).slice(0, 60); if (c.tagName != 'SELECT' || [...c.options].some(o => o.value == v)) c.value = v; };
+  if (!l.length) return; touched = true;
+  // Twice: choosing a bank or a country can refill the boxes after it
+  for (const c of l) { put(c); c.dispatchEvent(new Event('change', { bubbles: true })); } l.forEach(put); for (const c of l) c.dispatchEvent(new Event('input', { bubbles: true }));
+}
+const age = d => Math.floor((Date.now() - Date.parse(d)) / 864e5);
+function shareText() {
+  const u = pageUrl(), end = '\n' + u + '\n\nFor education only. Not advice.', h = document.querySelector('#main h1')?.textContent.trim() || document.title, say = document.querySelector('#main .verdict')?.textContent.trim();
+  if ($('rep')) { const r = read('rep'), n = r.nav && age(r.nav) > OLD ? ` (${age(r.nav)} days old)` : ''; return `*${r.t}*\n${r.w.map(([a, b], i) => `${a}${a == '†' ? '' : ':'} ${b}${a == 'Latest NAV' ? n : ''}`).join('\n')}\n` + end; }
+  if ($('cmpf') && picks().length > 1) { const F = read('cmpd').funds; return `*GIFT City funds side by side*\n${picks().map(n => '• ' + F.find(f => f.n == n)?.l).join('\n')}\n` + end; }
+  const sub = document.querySelector('#main .sub')?.textContent.trim(); return `*${h}*\n${say && touched ? say : sub || ''}\n` + end;
+}
+const kit = base => kit.p ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = base + 'assets/report/report.js?v=6a06ec7b'; s.onload = () => ok(window.gcrReport); s.onerror = () => { kit.p = null; no(Error('report')); }; document.head.append(s); });
+const save = f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); };
+async function hand(f) {
+  if (!(phone() || matchMedia('(pointer:coarse)').matches) || !navigator.canShare?.({ files: [f] })) { save(f); return toast('Saved in your downloads.'); }
+  const send = () => navigator.share({ files: [f] });
+  try { await send(); $('toast').hidden = true; } catch (x) {
+    if (x.name == 'AbortError') { $('toast').hidden = true; return; }
+    if (x.name != 'NotAllowedError') { save(f); return toast('Saved in your downloads.'); }
+    // The phone wants a fresh tap when drawing took a while
+    toast('Ready.'); clearTimeout(toast.t); const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Share now'; b.onclick = () => { $('toast').hidden = true; send().catch(y => { if (y.name != 'AbortError') save(f); }); }; $('toast').append(b);
+  }
+}
+const withAif = () => ($('cmpf') && read('cmpd').funds.some(f => picks().includes(f.n) && /^AIF/.test(f.v[1]))) || /\(AIF\)/.test($('rf')?.selectedOptions[0]?.textContent || '');
+const printPage = () => { all('.acc').forEach(x => { x.open = true; }); print(); };
+let busy = false;
+async function share(b, e, base) {
+  const k = b.dataset.share;
+  if (k == 'wa') { b.href = 'https://wa.me/?text=' + encodeURIComponent(shareText()); return; }
+  if (k == 'link') { const u = pageUrl(); try { if (navigator.share && phone()) await navigator.share({ title: document.title, url: u }); else { await navigator.clipboard.writeText(u); toast('Link copied.'); } } catch (x) { if (x.name != 'AbortError') toast('Could not copy. Copy the address from the browser bar.'); } return; }
+  if (k == 'pdf' && ('plain' in b.dataset || withAif())) return printPage();
+  if (k == 'pic' && withAif()) return toast('Pictures are for retail funds. For an AIF, please share the link.');
+  if (k == 'pic' && $('cmpf') && picks().length < 2) return toast('Choose two or three funds first.');
+  if (k == 'pic' && document.querySelector('#main .verdict') && !document.querySelector('#main :is(.res,.ladder) > *')) return toast('Fill in the boxes first.');
+  if (busy) return; busy = true; b.setAttribute('aria-busy', 'true'); toast(k == 'pdf' ? 'Making the PDF…' : 'Making the picture…'); clearTimeout(toast.t);
+  try { const f = await (await kit(base)).make(k, pageUrl(), b.dataset.by); await hand(f); } catch (x) { console.error(x); if (k == 'pdf') { $('toast').hidden = true; printPage(); } else toast('Could not make the picture. Please check your connection and try again.'); }
+  busy = false; b.removeAttribute('aria-busy');
+}
+// A NAV older than this many days gets a note. The page is built once a day, so the age is counted on the visitor's phone.
+const OLD = 7;
+const oldNav = () => { for (const p of all('[data-nav]')) { const n = age(p.dataset.nav); p.hidden = !(n > OLD); p.querySelector('b').textContent = `This NAV is ${n} days old.`; } };
+
 function shell() {
   const tabs = $('tabs'), menuB = $('menuBtn'), close = () => { for (const g of all('.ng', tabs)) { g.classList.remove('open'); g.querySelector('.ngb').setAttribute('aria-expanded', 'false'); } };
   const menu = on => { tabs.classList.toggle('open', on); menuB.classList.toggle('on', on); menuB.setAttribute('aria-expanded', on); menuB.setAttribute('aria-label', on ? 'Close menu' : 'Open menu'); if (!on) close(); };
@@ -51,10 +105,7 @@ function shell() {
     const w = e.target.closest('[data-who]'); if (w && w != H) who(w.dataset.who);
     const c = e.target.closest('[data-cmp]'); if (c) { let l = picks(), n = c.dataset.cmp; if (l.includes(n)) l = l.filter(x => x != n); else if (l.length > 2) return toast('You can compare up to three funds. Clear one on the Compare page first.'); else l.push(n); keep('gcrCmp', JSON.stringify(l)); marks(); toast(l.includes(n) ? `Added. ${l.length} of 3 funds on the Compare page.` : 'Removed from Compare.'); }
     const o = e.target.closest('[data-openall]'); if (o) { const d = all('.acc'), on = d.some(x => !x.open); d.forEach(x => { x.open = on; }); o.textContent = on ? 'Close all' : 'Open all'; }
-    const s = e.target.closest('[data-share]'); if (!s) return; const k = s.dataset.share, u = location.href;
-    if (k == 'wa') s.href = 'https://wa.me/?text=' + encodeURIComponent(document.title + '\n' + u);
-    if (k == 'pdf') { all('.acc').forEach(x => { x.open = true; }); print(); }
-    if (k == 'link') { try { if (navigator.share && phone()) await navigator.share({ title: document.title, url: u }); else { await navigator.clipboard.writeText(u); toast('Link copied.'); } } catch (x) { if (x.name != 'AbortError') toast('Could not copy. Copy the address from the browser bar.'); } }
+    const s = e.target.closest('[data-share]'); if (s) share(s, e, base);
   });
   marks();
 }
@@ -62,7 +113,7 @@ let off = [];
 const when = f => { addEventListener('who', f); off.push(f); };
 
 function start() {
-off.forEach(f => removeEventListener('who', f)); off = []; marks();
+off.forEach(f => removeEventListener('who', f)); off = []; marks(); oldNav(); touched = false;
 
   if ($('faqL')) {
     const show = k => { for (const b of all('[data-lt]')) b.setAttribute('aria-pressed', b.dataset.lt == k); for (const d of all('[data-lq]')) d.hidden = d.dataset.lq != k; };
@@ -72,13 +123,14 @@ off.forEach(f => removeEventListener('who', f)); off = []; marks();
 
   if ($('cmpd')) {
     const D = read('cmpd'), S = [1, 2, 3].map(i => $('c' + i)), draw = () => {
-      const F = S.map(s => D.funds.find(f => f.n == s.value)).filter((f, i, a) => f && a.indexOf(f) == i), out = $('cmpout'); keep('gcrCmp', JSON.stringify(F.map(f => f.n)));
+      const F = S.map(s => D.funds.find(f => f.n == s.value)).filter((f, i, a) => f && a.indexOf(f) == i), out = $('cmpout'); keep('gcrCmp', JSON.stringify(F.map(f => f.n))); if (!window.pageLink) history.replaceState(null, '', pageUrl());
       if (!F.length) { out.innerHTML = '<p class="none">Choose a fund to begin.</p>'; return; }
       const T = document.createElement('table'), put = (r, t, h, u) => { const c = document.createElement(h ? 'th' : 'td'); if (u) { const a = document.createElement('a'); a.href = window.pageLink ? pageLink(u) : '../../' + u; a.textContent = t; c.append(a); } else c.textContent = t || 'Not available yet'; if (!t) c.className = 'no'; else c.classList.add('pre'); r.append(c); };
       const h = T.createTHead().insertRow(); put(h, 'Fact', 1); F.forEach(f => put(h, f.l, 1, f.u)); const B = T.createTBody(); D.rows.forEach((n, i) => { const r = B.insertRow(); put(r, n, 1); F.forEach(f => put(r, f.v[i])); });
       const w = document.createElement('div'); w.className = 'tw cmt'; w.tabIndex = 0; w.append(T); out.replaceChildren(w); if (F.some(f => /^AIF/.test(f.v[1])) && F.some(f => !/^AIF/.test(f.v[1]))) { const p = document.createElement('p'); p.className = 'srcn'; p.textContent = 'You are comparing a retail fund with an AIF. The minimum, the rules and the risks are different, so do not judge them by cost alone.'; out.prepend(p); }
     };
-    picks().forEach((n, i) => { S[i].value = n; }); S.forEach(s => s.addEventListener('change', draw)); $('cclear').addEventListener('click', () => { S.forEach(s => { s.value = ''; }); draw(); }); draw();
+    const sent = (new URLSearchParams(location.search).get('f') || '').split(',').map(x => D.funds.find(f => slugOf(f) == x)?.n).filter(Boolean).slice(0, 3);
+    (sent.length ? sent : picks()).forEach((n, i) => { S[i].value = n; }); S.forEach(s => s.addEventListener('change', draw)); $('cclear').addEventListener('click', () => { S.forEach(s => { s.value = ''; }); draw(); }); draw();
   }
 
   if ($('hometool')) {
@@ -213,6 +265,9 @@ off.forEach(f => removeEventListener('who', f)); off = []; marks();
       $('ciiout').innerHTML = `<p class="verdict">${r ? 'You can use the global funds below, short dollar deposits and some insurance plans.' : 'You can use the funds below, dollar deposits and some insurance plans.'}</p><div class="elig"><h3>${L.length} retail funds we have checked in full</h3><ul class="b">${L.map(li).join('')}</ul>${w == 'oci' ? '<p>These name NRIs. Ask each fund house to confirm for an OCI or a foreign citizen.</p>' : ''}${X.length ? `<p>Not open where you live: ${X.map(f => f[1]).join(', ')}.</p>` : ''}<h3>${G.length} AIFs, normally from USD 150,000</h3><ul class="b">${G.map(li).join('')}</ul><h3>Deposits</h3><p>${r ? 'Only below 180 days, and only at banks that accept residents.' : w == 'nri' ? 'From 7 days to 5 years, and longer at a few banks.' : 'Most banks we read accept OCIs. Some also accept other foreign citizens.'} <a href="${link('fd-rates/')}">See the rates</a></p><h3>Tax and limits</h3><p>${r ? 'You can send up to USD 250,000 in a financial year. Above ₹10 lakh, your bank collects 20% TCS, which you adjust in your return.' : notes[at]}</p></div>`;
     });
   }
+  if (!window.pageLink) restore();
 }
+for (const t of ['input', 'change']) document.addEventListener(t, e => { if (e.isTrusted && e.target.closest('#main')) touched = true; });
+for (const t of ['pointerover', 'touchstart', 'focusin']) document.addEventListener(t, e => { const b = e.target.closest?.('[data-share=pic],[data-share=pdf]:not([data-plain])'); if (b) kit(document.querySelector('link[rel=stylesheet]').getAttribute('href').replace(/assets\/css.*/, '')).then(r => r.warm()).catch(() => {}); }, { passive: true });
 shell(); start(); window.startPage = start;
 }

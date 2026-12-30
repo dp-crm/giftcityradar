@@ -25,7 +25,8 @@ module.exports = c => {
       out += `<h3>NAV since ${dayS(h[0][0])}</h3><figure class="navf">${plot(h, label(m))}<figcaption class="navr" aria-live="polite"><span>${th == 'Class' ? 'Class ' : ''}${label(m)}, <span class="nd">${dayS(m.hist[h.length - 1][0])}</span></span> <b class="nv">${h[h.length - 1][1].toFixed(4)}</b></figcaption></figure><p class="note">${h.length} days of NAV, as the fund house published them. The scale does not start at zero, so small moves look large.${/long-term/.test(m.navBasis || '') ? ' The fund prints two redemption NAVs. This is the long-term one.' : ''}</p>
 ${ends.length > 1 ? `<table class="plain r nt"><thead><tr><th scope="col">Month’s last NAV</th>${cols.map(p => `<th scope="col">${label(p)}</th>`).join('')}</tr></thead><tbody>${ends.map(d => `<tr><th scope="row">${dayS(d)}</th>${cols.map(p => `<td>${at(p, d) ? at(p, d).toFixed(4) : '<span class="no">Not available yet</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table>` : ''}`;
     }
-    return acc(m ? 'NAV and its history' : 'Latest NAV', dayS(plans.map(p => p.navDate).sort().pop()), `${out}<p class="note">${m ? 'A short past does not tell you what comes next.' : 'One day’s value is not a track record.'}${extra ? ' ' + extra : ''}</p>`);
+    const last = plans.map(p => p.navDate).sort().pop();
+    return acc(m ? 'NAV and its history' : 'Latest NAV', dayS(last), `<p class="srcn" data-nav="${last}" hidden><span><b></b> The fund house may have published a newer one. Check its own page before you use this figure.</span></p>${out}<p class="note">${m ? 'A short past does not tell you what comes next.' : 'One day’s value is not a track record.'}${extra ? ' ' + extra : ''}</p>`);
   };
   return { join, box, has: f => (f.plans || []).some(p => (p.hist || []).length >= MIN) };
 };

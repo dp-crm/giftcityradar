@@ -93,8 +93,8 @@ html body .lq-fom .fmh,html body .lq-fom .fmr{grid-template-columns:38px minmax(
 @media print{.hdr,.hdr-bar,.hdr-search,.tick,.pgt,.bnav,.totop,.ft-grid,.ft-w,.accl button{display:none!important}:root{--bg:#fff!important;--surface:#fff!important;--ink:#10243a!important;--headline:#10243a!important;--muted:#445!important}body{background:#fff!important;color:#10243a!important}}
 
 html body .lq-head .hero-p,.ft-risk,.ft-base,.ft-brand>p{text-align:left!important}html body .ntl li{grid-template-columns:58px 14px minmax(0,1fr)}html body .lq-ind .note{margin-top:14px}.indcells .cell b{white-space:nowrap}@media(max-width:400px){.indcells .cell b{font-size:15px}}
-#cmpout td{white-space:pre-line}@media(max-width:350px){.pgt{gap:6px}.pgt .pgtb{padding:0 10px}}
-.facts .cell small{font-size:12px!important}@media(max-width:350px){.pgt .fcmp span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+#cmpout td{white-space:pre-line}@media(max-width:480px){.pgt,.pgts{gap:5px}.pgt .pgtb{padding:0 10px}}
+.facts .cell small{font-size:12px!important}@media(max-width:480px){.pgt .pgbk span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}@media(max-width:385px){.pgt .fcmp span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 .indcells .cell .val{white-space:nowrap}@media(max-width:350px){html body .land .indcells .cell .val{font-size:14px!important}}
 
 /* phase two pages */
@@ -133,3 +133,5 @@ html body .funds tr{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;padd
 html body .funds :is(th,td),html body .funds :is(th,td):first-child{display:block;position:static;min-width:0!important;max-width:none!important;width:auto;padding:0!important;border:0!important;box-shadow:none!important;background:none!important;white-space:normal!important}html body .funds th{grid-column:1/-1;font-size:16px!important}
 html body .funds td{font-size:14px;line-height:1.45}html body .funds td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted)}html body .funds td:nth-child(2){grid-column:1/-1}html body .funds td[data-l="Minimum"]{order:1;font-weight:600}html body .funds td[data-l="Exit charge"]{order:2}html body .funds td:is([data-l="NRIs"],[data-l="Residents"]){order:3}}
 @media(min-width:1000px){html body .ft-grid{grid-template-columns:repeat(6,1fr)}}
+/* sharing */
+.pgtb[aria-busy="true"]{opacity:.5}#toast button{margin-left:12px;min-height:36px;padding:0 14px;border:0;border-radius:8px;background:#c5a568;color:#10243a;font:600 14px/1 var(--font-body)}

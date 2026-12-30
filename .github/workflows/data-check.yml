@@ -1,0 +1,34 @@
+name: Check for old data
+on:
+  schedule:
+    - cron: '30 4 * * *' # 10:00 AM in India
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency: data-check
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/test-check.js
+      - name: Open, update or close the one "Data alert" issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          node scripts/check-data.js > list.md
+          cat list.md
+          n=$(gh api "repos/$GH_REPO/issues?state=open&creator=github-actions%5Bbot%5D" -q 'map(select(.title == "Data alert")) | .[0].number // empty')
+          if [ ! -s list.md ]; then
+            if [ -n "$n" ]; then gh issue close "$n" --comment "All data is fresh again."; fi
+            echo "All data is fresh"; exit 0
+          fi
+          { echo "Some data on the site has stopped moving:"; echo; cat list.md; echo; echo "This note updates itself each morning and closes when all is fresh."; } > body.md
+          if [ -z "$n" ]; then gh issue create --title "Data alert" --body-file body.md --assignee "$GITHUB_REPOSITORY_OWNER" || gh issue create --title "Data alert" --body-file body.md; exit 0; fi
+          gh issue view "$n" --json body -q .body > before.md
+          if ! diff -q -B <(tr -d '\r' < before.md) body.md >/dev/null; then gh issue edit "$n" --body-file body.md; gh issue comment "$n" --body-file body.md; fi
