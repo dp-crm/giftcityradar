@@ -48,7 +48,7 @@ function shareText() {
   if ($('cmpf') && picks().length > 1) { const F = read('cmpd').funds; return `*GIFT City funds side by side*\n${picks().map(n => '• ' + F.find(f => f.n == n)?.l).join('\n')}\n` + end; }
   const sub = document.querySelector('#main .sub')?.textContent.trim(); return `*${h}*\n${say && touched ? say : sub || ''}\n` + end;
 }
-const kit = base => kit.p ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = base + 'assets/report/report.js?v=f2cee55a'; s.onload = () => ok(window.gcrReport); s.onerror = () => { kit.p = null; no(Error('report')); }; document.head.append(s); });
+const kit = base => kit.p ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = base + 'assets/report/report.js?v=84b718f0'; s.onload = () => ok(window.gcrReport); s.onerror = () => { kit.p = null; no(Error('report')); }; document.head.append(s); });
 const save = f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); };
 async function hand(f) {
   if (!(phone() || matchMedia('(pointer:coarse)').matches) || !navigator.canShare?.({ files: [f] })) { save(f); return toast('Saved in your downloads.'); }
