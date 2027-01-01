@@ -140,5 +140,9 @@ Sheet IDs, API keys, client or lead data, contact names, emails or phone numbers
 ## NAV history and fund size
 
 - `data/nav-history.json` holds every published NAV by Scheme ID. The nightly run adds the newest NAV of each plan. Once the current `apps-script/Export.gs` is deployed, it also adds days that were written late. Old days are never dropped, and a NAV more than 25% away from the one before it is left out and named in the run's log.
+- `data/nav-classes.json` holds the NAVs of classes that have no Scheme ID yet, by their exact name in the NAV sheet ("Fund name - Class"). HDFC's are left out, because its website allows personal use only.
+- `data/benchmarks.json` holds the index each plan is compared with, whose index it is, and the link (`src/bench.js`). Rows marked probable, internal, to confirm or not confirmed never leave the sheet. Index values are licensed, so only names are shown.
+- Nothing from the Factsheet Master sheet goes on the site, and NAVs read from a factsheet are left out.
+- The nightly run refreshes these two files once the current `apps-script/Export.gs` is deployed. Until then the saved copies stay.
 - `src/nav.js` draws the NAV part of a fund page. A line appears from 10 days of NAV.
 - `src/size.js` holds fund sizes, kept by hand. Only the size of the GIFT City fund itself goes in, with its date and paper. Never the size of the bigger fund underneath.

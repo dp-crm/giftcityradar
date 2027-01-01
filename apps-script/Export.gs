@@ -163,6 +163,29 @@ function buildExport(tabs) {
       if ((planOf[r.id] || classOf[r.id]) && day && value > 0) (navs[r.id] = navs[r.id] || []).push([day, value]);
     });
   }
+  // Classes that have a NAV but no Scheme ID yet, by their exact name in the NAV sheet: 'Fund name - Class'. A name that does not
+  // begin with a published fund's name stays in the sheet. So do figures taken from a factsheet, and HDFC's NAVs, whose
+  // website allows personal use only.
+  var classes = {}, known = funds.concat(aifs.filter(function (f) { return f.plans; })).map(function (f) { return f.name + ' - '; });
+  if (tabs.nav && tabs.nav.length) {
+    rows(tabs.nav, { name: 'Scheme name', date: 'Date', nav: 'NAV', source: 'Source link', id: 'Scheme ID' }).forEach(function (r) {
+      var day = iso(r.date), value = Number(r.nav);
+      if (r.id || !day || !(value > 0) || /factsheet/i.test(r.source) || /^HDFC/i.test(r.name) || !known.some(function (k) { return r.name.indexOf(k) === 0; })) return;
+      var c = classes[r.name] = classes[r.name] || { source: link(r.source), navs: [] };
+      c.navs.push([day, value]);
+    });
+  }
+  // The index each plan is compared with, and whose index it is. Rows marked probable, internal or not confirmed stay in the
+  // sheet. The note in the source column never leaves it, only the link.
+  var benchmarks = {};
+  if (String(tabs.schemes[0]).toLowerCase().indexOf('benchmark index') >= 0) {
+    rows(tabs.schemes, { id: 'Scheme ID', index: 'Benchmark index', source: 'Benchmark source' }).forEach(function (r) {
+      var of = (/^(fund's own|underlying fund|master fund)/i.exec(r.source) || [''])[0].toLowerCase().split(' ')[0];
+      if (!(planOf[r.id] || classOf[r.id]) || !r.index || !of || /^not (stated|confirmed)/i.test(r.index) || /internal|probable|to confirm|not confirmed|likely/i.test(r.source)) return;
+      var m = /^(.*?)\s*\(secondary: (.*)\)$/.exec(r.index), u = /https:\/\/(?:[^|]+?\.pdf|[^\s|]+)/i.exec(r.source);
+      benchmarks[r.id] = { index: m ? m[1] : r.index, second: m ? m[2] : '', of: of === "fund's" ? (/no formal benchmark/i.test(r.source) ? 'informal' : 'own') : of, source: u ? u[0].replace(/ /g, '%20') : '' };
+    });
+  }
   aifs.sort(function (a, b) { return a.date === b.date ? (a.name < b.name ? -1 : 1) : a.date < b.date ? 1 : -1; });
 
   // Deposit rates only where the figures came from the bank itself.
@@ -214,7 +237,7 @@ function buildExport(tabs) {
   return {
     made: new Date().toISOString().slice(0, 10),
     counts: { managers: managers.length, retailFunds: funds.length, aifs: aifs.length, banks: banks.filter(function (r) { return !/Securities/.test(r.bank); }).length, banksWithRates: rated.length, insurers: Object.keys(insurers).length, insurancePlans: plans },
-    funds: funds, aifs: aifs, deposits: deposits, usd: usd, managers: managers, news: news, market: market, navs: navs
+    funds: funds, aifs: aifs, deposits: deposits, usd: usd, managers: managers, news: news, market: market, navs: navs, classes: classes, benchmarks: benchmarks
   };
 }
 

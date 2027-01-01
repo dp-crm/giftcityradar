@@ -42,23 +42,37 @@ function problems(x, old) {
     const end = x.market.slice(-2);
     if (end.length < 2 || end.some(m => ['nonRetail', 'retail', 'managers', 'schemes', 'investors'].some(k => !(m[k] > 0)))) bad.push('The last two quarters need every market number');
   }
+  for (const [id, b] of Object.entries(x.benchmarks || {})) if (!b.index || /not stated|not confirmed|probable|internal/i.test(JSON.stringify(b)) || !['own', 'informal', 'underlying', 'master'].includes(b.of)) bad.push(`Benchmark looks wrong: ${id}`);
+  if (x.benchmarks) drop('Benchmarks', Object.keys(x.benchmarks).length, Object.keys(old.benchmarks || {}).length || 1);
   return bad;
 }
 
 // Adds new NAVs to the saved history. Older days are never dropped. A corrected NAV replaces the old one.
 // A NAV far from the one before it is left out and named in the log, because it is more likely a typing slip.
+function putNav(l, id, d, v, log) {
+  if (!id || !/^\d{4}-\d\d-\d\d$/.test(d) || !(v > 0)) return;
+  const i = l.findIndex(r => r[0] >= d), at = i < 0 ? l.length : i, before = l[at - 1];
+  if (before && Math.abs(v / before[1] - 1) > .25) { log.push(`${id} ${d}: ${v} is far from ${before[1]} on ${before[0]}`); return; }
+  if (l[at]?.[0] == d) l[at][1] = v; else l.splice(at, 0, [d, v]);
+}
 function addNavs(hist, x) {
   const ids = new Set(), log = [], fresh = [];
   for (const f of [...x.funds, ...(x.aifs || [])]) for (const p of f.plans || []) { ids.add(p.id); if (p.nav && p.navDate) fresh.push([p.id, p.navDate, p.nav]); }
   for (const [id, l] of Object.entries(x.navs || {})) if (ids.has(id)) for (const [d, v] of l) fresh.push([id, d, v]);
   for (const [id, d, v] of fresh.sort((a, b) => a[1] < b[1] ? -1 : 1)) {
-    if (!id || !/^\d{4}-\d\d-\d\d$/.test(d) || !(v > 0)) continue;
-    const l = hist[id] ??= [], i = l.findIndex(r => r[0] >= d), at = i < 0 ? l.length : i, before = l[at - 1];
-    if (before && Math.abs(v / before[1] - 1) > .25) { log.push(`${id} ${d}: ${v} is far from ${before[1]} on ${before[0]}`); continue; }
-    if (l[at]?.[0] == d) l[at][1] = v; else l.splice(at, 0, [d, v]);
+    putNav(hist[id] ??= [], id, d, v, log);
   }
   return log;
 }
+// The same for classes that have no Scheme ID yet: { 'Fund name - Class': { source, navs } }
+function addClasses(saved, x) {
+  const log = [];
+  for (const [name, c] of Object.entries(x.classes || {})) { const s = saved[name] ??= { source: '', navs: [] }; if (c.source) s.source = c.source;
+    for (const [d, v] of [...c.navs].sort((a, b) => a[0] < b[0] ? -1 : 1)) putNav(s.navs, name, d, v, log); }
+  return log;
+}
+// One entry per line, so that a day's change is easy to read
+const lines = o => '{\n' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(o[k])).join(',\n') + '\n}\n';
 
 async function main() {
   const from = process.argv[2], url = process.env.SHEET_EXPORT_URL;
@@ -77,12 +91,17 @@ async function main() {
   // An Export.gs from before the AIFs were added sends none, so the saved list and its count stay.
   if (!x.aifs?.length) { delete x.aifs; const n = (read('aifs') || []).length; if (n) x.counts.aifs = n; }
   // The last four arrive only after the newer Export.gs is in place. Until then the saved files stay.
-  const names = ['funds', 'deposits', 'usd', 'counts', ...['aifs', 'managers', 'news', 'market'].filter(n => x[n]?.length)], old = Object.fromEntries(names.map(n => [n, read(n)]));
+  const names = ['funds', 'deposits', 'usd', 'counts', ...['aifs', 'managers', 'news', 'market'].filter(n => x[n]?.length)], old = Object.fromEntries([...names, 'benchmarks'].map(n => [n, read(n)]));
+  if (!Object.keys(x.benchmarks || {}).length) delete x.benchmarks;
   const bad = problems(x, old);
   if (bad.length) throw new Error('Nothing was changed.\n- ' + bad.join('\n- '));
   const hist = read('nav-history') || {}, was = JSON.stringify(hist);
   for (const l of addNavs(hist, x)) console.log('NAV left out of the history. ' + l);
-  if (JSON.stringify(hist) != was) fs.writeFileSync(path.join(dir, 'nav-history.json'), '{\n' + Object.keys(hist).sort().map(k => JSON.stringify(k) + ':' + JSON.stringify(hist[k])).join(',\n') + '\n}\n');
+  if (JSON.stringify(hist) != was) fs.writeFileSync(path.join(dir, 'nav-history.json'), lines(hist));
+  const more = read('nav-classes') || {};
+  for (const l of addClasses(more, x)) console.log('NAV left out of the history. ' + l);
+  if (Object.keys(more).length) fs.writeFileSync(path.join(dir, 'nav-classes.json'), lines(more));
+  if (x.benchmarks) fs.writeFileSync(path.join(dir, 'benchmarks.json'), lines(x.benchmarks));
   x.usd.sort((a, b) => a[0] < b[0] ? -1 : 1);
   // "made" moves only when something else did, so quiet days make no commit
   const same = old.counts && names.every(n => JSON.stringify(n === 'counts' ? { ...x.counts, made: 0 } : x[n]) === JSON.stringify(n === 'counts' ? { ...old.counts, made: 0 } : old[n]));
@@ -94,4 +113,4 @@ async function main() {
   console.log(`Saved ${x.funds.length} funds, ${x.deposits.length} banks, ${x.usd.length} exchange rates.`);
 }
 if (require.main === module) main().catch(e => { console.error(e.message); process.exit(1); });
-module.exports = { problems, addNavs };
+module.exports = { problems, addNavs, addClasses };
