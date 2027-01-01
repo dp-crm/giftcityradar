@@ -11,8 +11,8 @@ const $ = id => document.getElementById(id), root = 'img/';
 const HALF = [1900, 1100, 480, 120, 30, 7.5, 1.9];               // km from centre to edge of each picture
 const FILES = ['earth', 'z1900', 'z1100', 'z480', 'z120', 'z30', 'z7.5', 'z1.9'];
 const net = navigator.connection || {};
-const still = matchMedia('(prefers-reduced-motion:reduce)').matches || net.saveData || /2g/.test(net.effectiveType || '');
-const seen = { get: () => { try { return sessionStorage.getItem('gcrFlight'); } catch { return null; } }, set: () => { try { sessionStorage.setItem('gcrFlight', '1'); } catch {} } };
+const still = matchMedia('(prefers-reduced-motion:reduce)').matches || net.saveData || /2g/.test(net.effectiveType || '') || navigator.deviceMemory <= 3 || matchMedia('(display-mode:standalone)').matches || navigator.standalone;
+const seen = { get: () => { try { return localStorage.getItem('gcrFlight'); } catch { return null; } }, set: () => { try { localStorage.setItem('gcrFlight', '1'); } catch {} } };
 const done = () => { hero.classList.add('landed'); hero.classList.remove('flying'); place.textContent = ''; seen.set(); };
 // the still picture is fetched only when it is needed, never alongside the flight
 const poster = () => { const s = hero.querySelector('source'), i = hero.querySelector('.pic'); if (s.dataset.srcset) { s.srcset = s.dataset.srcset; i.src = i.dataset.src; delete s.dataset.srcset; } hero.classList.add('poster'); done(); };
@@ -559,6 +559,6 @@ const start = async () => {
 };
 const fail = e => { console.error(e); cv.hidden = true; poster(); };
 const wait = () => { poster(); $('again').onclick = () => { hero.classList.remove('poster'); $('again').onclick = null; start().catch(fail); }; };
-if (still || seen.get()) wait();                                  // the flight plays by itself once a visit
+if (still || seen.get()) wait();                                  // the flight plays by itself only the first time on a device
 else if (document.readyState == 'complete') start().catch(fail); else addEventListener('load', () => start().catch(fail), { once: true });
 }

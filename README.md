@@ -18,6 +18,7 @@ Static website about GIFT City investment products, for GitHub Pages. No librari
 | `src/record.js`, `src/corrections.json` | Data status and Corrections pages. Add every mistake that is fixed to `corrections.json`, newest first |
 | `src/find.js`, `src/facts.js` | Find My Fund, Is GIFT City right for me, the cost table and new fund offers. `facts.js` turns the sheet's wording into months and percentages, and holds the countries a fund refuses |
 | `src/offers.json` | First offers of retail funds: fund name as in the sheet, opening day, closing day (leave empty if not published), and the source. The page works out open or closed by itself |
+| `src/sw.js`, `src/app/` | Keeps pages on the visitor's device so that they open at once and offline, and the app icons. `build.js` writes `version.json` with a code for every file; a saved page is dropped when its code changes |
 | `src/links.js` | Highlighted links inside sentences: which topic, fund or bank name opens which page. First mention only, at most 12 a page. Explain a topic in full on that one page and link to it from the others |
 | `docs/` | The finished site. Written by `build.js`, never edited |
 | `apps-script/Export.gs` | Script to paste into the Google Sheet |

@@ -422,6 +422,21 @@ off.forEach(f => removeEventListener('who', f)); off = []; if (!window.pageLink)
   }
   if (!window.pageLink) restore();
 }
+// App setup. The worker in sw.js keeps pages on the device; the page itself asks for a link's page as soon as a finger or the mouse is on it.
+function appSetup() {
+  const root = new URL(siteRoot() || './', location.href).href, alone = matchMedia('(display-mode:standalone)').matches || navigator.standalone, net = navigator.connection || {}, thrifty = net.saveData || /2g|3g/.test(net.effectiveType || ''), asked = new Set();
+  const early = e => { const a = e.target.closest?.('a[href]'); if (!a || thrifty || a.origin != location.origin || !a.href.startsWith(root) || a.pathname == location.pathname || asked.has(a.pathname)) return; asked.add(a.pathname); fetch(a.origin + a.pathname, { priority: 'low' }).catch(() => {}); };
+  document.addEventListener('touchstart', early, { passive: true }); let t; document.addEventListener('mouseover', e => { clearTimeout(t); if (e.target.closest?.('a[href]')) t = setTimeout(early, 60, e); }, { passive: true });
+  if ('serviceWorker' in navigator && /^https:$|^http:$/.test(location.protocol)) {
+    const sw = navigator.serviceWorker, go = async () => { try { await sw.register(root + 'sw.js', { scope: root }); const r = await sw.ready, last = +sessionStorage.getItem('gcrFill') || 0; if (net.saveData || Date.now() - last < 6e5) return; sessionStorage.setItem('gcrFill', Date.now()); (window.requestIdleCallback || setTimeout)(() => r.active.postMessage(alone || (!phone() && !thrifty) ? 'all' : 'core')); } catch {} };
+    if (document.readyState == 'complete') setTimeout(go, 1500); else addEventListener('load', () => setTimeout(go, 1500), { once: true });
+    sw.addEventListener('message', e => { if (e.data != 'newer') return; toast('Newer figures are ready.'); clearTimeout(toast.t); const b = el('button', '', 'Show'); b.type = 'button'; b.onclick = () => location.reload(); $('toast').append(b); });
+  }
+  const b = $('install'), ios = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1); let offer; if (!b || alone) return; if (ios) b.hidden = false;
+  addEventListener('beforeinstallprompt', e => { offer = e; b.hidden = false; }); addEventListener('appinstalled', () => { b.hidden = true; });
+  b.addEventListener('click', async () => { if (offer) { offer.prompt(); await offer.userChoice; offer = null; b.hidden = true; } else { toast('Tap the Share button of your browser, then “Add to Home Screen”.'); clearTimeout(toast.t); toast.t = setTimeout(() => { $('toast').hidden = true; }, 9000); } });
+}
+if (!window.pageLink) appSetup();
 for (const t of ['input', 'change']) document.addEventListener(t, e => { if (e.isTrusted && e.target.closest('#main')) touched = true; });
 for (const t of ['pointerover', 'touchstart', 'focusin']) document.addEventListener(t, e => { const b = e.target.closest?.('[data-share=pic],[data-share=pdf]:not([data-plain])'); if (b) kit(document.querySelector('link[rel=stylesheet]').getAttribute('href').replace(/assets\/css.*/, '')).then(r => r.warm()).catch(() => {}); }, { passive: true });
 shell(); start(); window.startPage = start;
