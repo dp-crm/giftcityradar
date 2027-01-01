@@ -164,13 +164,12 @@ function buildExport(tabs) {
     });
   }
   // Classes that have a NAV but no Scheme ID yet, by their exact name in the NAV sheet: 'Fund name - Class'. A name that does not
-  // begin with a published fund's name stays in the sheet. So do HDFC's NAVs, whose website allows
-  // personal use only.
+  // begin with a published fund's name stays in the sheet.
   var classes = {}, known = funds.concat(aifs.filter(function (f) { return f.plans; })).map(function (f) { return f.name + ' - '; });
   if (tabs.nav && tabs.nav.length) {
     rows(tabs.nav, { name: 'Scheme name', date: 'Date', nav: 'NAV', source: 'Source link', id: 'Scheme ID' }).forEach(function (r) {
       var day = iso(r.date), value = Number(r.nav);
-      if (r.id || !day || !(value > 0) || /^HDFC/i.test(r.name) || !known.some(function (k) { return r.name.indexOf(k) === 0; })) return;
+      if (r.id || !day || !(value > 0) || !known.some(function (k) { return r.name.indexOf(k) === 0; })) return;
       var c = classes[r.name] = classes[r.name] || { source: link(r.source), navs: [] };
       if (/factsheet/i.test(c.source)) c.source = link(r.source) || c.source;
       c.navs.push([day, value]);
