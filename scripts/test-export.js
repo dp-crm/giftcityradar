@@ -46,9 +46,9 @@ assert(spoil(y => y.aifs[1].reg = y.aifs[0].reg)); assert(spoil(y => y.aifs[0].d
 // Benchmarks: names and links only, and nothing marked probable or internal
 assert.deepEqual(x.benchmarks, { 'GC-1': { index: 'S&P 500', second: 'S&P World', of: 'own', source: 'https://a.example/Offer%20Document_X.pdf' }, 'GC-5': { index: 'MSCI World', second: '', of: 'underlying', source: 'https://a.example/u' } });
 assert(spoil(y => y.benchmarks['GC-1'].index = 'Nifty (probable)'));
-// Classes without a Scheme ID: matched by the fund's exact name, and no factsheet figures
-assert.deepEqual(x.classes, { 'D Fund - Class Z': { source: 'https://a.example/nav', navs: [['2026-12-23', 12]] } });
-{ const s = { 'D Fund - Class Z': { source: '', navs: [['2026-12-22', 11.8]] } }; addClasses(s, x); assert.deepEqual(s['D Fund - Class Z'].navs, [['2026-12-22', 11.8], ['2026-12-23', 12]]); }
+// Classes without a Scheme ID: matched by the fund's exact name, and the fund house's page is the source, not its factsheet
+assert.deepEqual(x.classes, { 'D Fund - Class Z': { source: 'https://a.example/nav', navs: [['2026-12-23', 12], ['2026-10-31', 11.9]] } });
+{ const s = { 'D Fund - Class Z': { source: '', navs: [['2026-12-22', 11.8]] } }; addClasses(s, x); assert.deepEqual(s['D Fund - Class Z'].navs, [['2026-10-31', 11.9], ['2026-12-22', 11.8], ['2026-12-23', 12]]); }
 // NAV history: only published funds leave the sheet, late days are added, a slip is left out
 assert.deepEqual(x.navs, { 'GC-1': [['2026-12-22', 10.5], ['2026-12-03', 9]], 'GC-5': [['2026-12-23', 11]] });
 const hist = { 'GC-1': [['2026-12-02', 9], ['2026-12-10', 9.5]] }, y = JSON.parse(JSON.stringify(x)); y.navs['GC-1'].push(['2026-12-11', 95], ['2026-12-10', 9.6]); y.navs['GC-99'] = [['2026-12-10', 1]];

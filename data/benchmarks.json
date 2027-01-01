@@ -11,6 +11,8 @@
 "GC-0013":{"index":"S&P 500 Net Total Return Index","second":"S&P World Net Total Return Index","of":"own","source":"https://www.marcellus.in/wp-content/uploads/gift-retail/Offer%20Document_Marcellus%20Global%20Equities%20Fund.pdf"},
 "GC-0014":{"index":"MSCI Golden Dragon Index","second":"","of":"own","source":"https://www.edelweissmf.com/Files/Gift-City/docs/Offer%20Document_EGCEF_V1.pdf"},
 "GC-0015":{"index":"MSCI Golden Dragon Index","second":"","of":"own","source":"https://www.edelweissmf.com/Files/Gift-City/docs/Offer%20Document_EGCEF_V1.pdf"},
+"GC-0016":{"index":"Russell 1000 Equal Weight Technology Index (Total Return Net of 30% withholding tax)","second":"","of":"underlying","source":"https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/sg/en/literature/fact-sheet/factsheet-jpmorgan-us-tech-fund.pdf"},
+"GC-0017":{"index":"Russell 1000 Equal Weight Technology Index (Total Return Net of 30% withholding tax)","second":"","of":"underlying","source":"https://am.jpmorgan.com/content/dam/jpm-am-aem/asiapacific/sg/en/literature/fact-sheet/factsheet-jpmorgan-us-tech-fund.pdf"},
 "GC-0018":{"index":"NIFTY 500 TRI","second":"","of":"own","source":"https://www.edelweissmf.com/Files/Gift-City/Edelweiss_India_Multimanager_Equity_Fund_Series.pdf"},
 "GC-0019":{"index":"Nifty 500 TRI USD","second":"","of":"own","source":"https://www.tatamutualfund.com/ifsc-gift-city"},
 "GC-0020":{"index":"Nifty 500 TRI USD","second":"","of":"own","source":"https://www.tatamutualfund.com/ifsc-gift-city"},
