@@ -545,7 +545,7 @@ const start = async () => {
     if (t > T3 - .1 && t < T3 + 1 && !flown) handOver();
     if (t > SHOW && hero.classList.contains('flying')) done();
     try { frame(t, 1 - Math.exp(-after / 5)); } catch (e) { return fail(e); } if (after < 14 && visible) raf = requestAnimationFrame(loop); else raf = 0; };
-  const play = () => { cancelAnimationFrame(raf); t = T0; after = 0; hold = 1; flown = false; last = performance.now(); hero.classList.add('flying'); hero.classList.remove('landed'); raf = requestAnimationFrame(loop); };
+  const play = () => { seen.set(); cancelAnimationFrame(raf); t = T0; after = 0; hold = 1; flown = false; last = performance.now(); hero.classList.add('flying'); hero.classList.remove('landed'); raf = requestAnimationFrame(loop); };
   new IntersectionObserver(e => { const was = visible; visible = e[0].isIntersecting; if (visible && !was && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }).observe(cv);
   $('skip').onclick = () => { if (!ready) { cv.hidden = true; return poster(); } t = END; flown = true; done(); };
   $('again').onclick = () => { cv.hidden = false; hero.classList.remove('poster'); play(); };
