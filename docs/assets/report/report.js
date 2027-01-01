@@ -119,7 +119,7 @@ async function pdf(d, z = d.art == 'compare' ? .87 : 1) {
 }
 /* ---- reads the open page, so a report always says what the page says ---- */
 const $ = (s, r = document) => r.querySelector(s), all = (s, r = document) => [...r.querySelectorAll(s)];
-const text = e => { if (!e) return ''; const c = e.cloneNode(true); all('.sr,svg,script,button,[hidden]', c).forEach(x => x.remove()); all('sup', c).filter(x => !/†/.test(x.textContent)).forEach(x => { x.textContent = '^(' + x.textContent + ')'; }); all('small,br', c).forEach(x => x.before('\n')); return (/pre/.test(getComputedStyle(e).whiteSpace) ? c.textContent : c.textContent.replace(/[ \t\r]*\n[ \t\r]*(?=\S)/g, '\n')).replace(/[ \t]+/g, ' ').replace(/\n\s*/g, '\n').trim(); };
+const text = e => { if (!e) return ''; const c = e.cloneNode(true); all('.sr,svg,script,button:not([data-k]),[hidden]', c).forEach(x => x.remove()); all('sup', c).filter(x => !/†/.test(x.textContent)).forEach(x => { x.textContent = '^(' + x.textContent + ')'; }); all('small,br', c).forEach(x => x.before('\n')); return (/pre/.test(getComputedStyle(e).whiteSpace) ? c.textContent : c.textContent.replace(/[ \t\r]*\n[ \t\r]*(?=\S)/g, '\n')).replace(/[ \t]+/g, ' ').replace(/\n\s*/g, '\n').trim(); };
 const seen = e => !e.hidden && getComputedStyle(e).display != 'none';
 const grid = t => ({ t: 'table', bold: 1, head: t.tHead && [...t.tHead.rows[0].cells].map(text), rows: [...t.tBodies].flatMap(b => [...b.rows]).filter(r => !r.hidden).map(r => [...r.cells].map(text)) });
 const facts = e => ({ t: 'table', bold: 1, left: 1, wide: [340], rows: all(':scope > div', e).map(c => { const [a, ...b] = [...c.children].map(text).filter(Boolean); return [a, b.join('\n')]; }) });

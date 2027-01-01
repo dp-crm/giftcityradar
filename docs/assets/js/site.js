@@ -15,8 +15,15 @@ const H = document.documentElement, keep = (k, v) => { try { v == null ? localSt
 const toast = t => { const b = $('toast'); b.textContent = t; b.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => { b.hidden = true; }, 3500); };
 const phone = () => H.classList.contains('mm');
 const picks = () => { try { return JSON.parse(saved('gcrCmp') || '[]').slice(0, 3); } catch { return []; } };
+const favs = () => { try { return JSON.parse(saved('gcrFav') || '[]').slice(0, 5); } catch { return []; } };
+// Address of another page of the site, from any page
+const siteRoot = () => document.querySelector('link[rel=stylesheet]').getAttribute('href').replace(/assets\/css.*/, ''), href = u => window.pageLink ? pageLink(u) : (siteRoot() || './') + u;
+// Small element builder. Text always goes in as text.
+const el = (tag, cls, text, kids = []) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; e.append(...kids); return e; }, go = (u, text, cls) => { const a = el('a', cls, text); a.href = href(u); return a; };
 function who(w) { H.dataset.who = w; keep('gcrWho', w); marks(); dispatchEvent(new CustomEvent('who')); }
-function marks() { for (const b of all('.plan [data-who]')) b.setAttribute('aria-pressed', b.dataset.who == H.dataset.who); for (const b of all('[data-cmp]')) { const on = picks().includes(b.dataset.cmp); b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? 'Added' : 'Compare'; } }
+function marks() { for (const b of all('.plan [data-who]')) b.setAttribute('aria-pressed', b.dataset.who == H.dataset.who); for (const b of all('[data-cmp]')) { const on = picks().includes(b.dataset.cmp); b.setAttribute('aria-pressed', on); b.querySelector('span').textContent = on ? 'Added' : 'Compare'; }
+  for (const b of all('[data-fav]')) { const on = favs().includes(b.dataset.fav), s = b.querySelector('span'); b.setAttribute('aria-pressed', on); if (s) s.textContent = on ? 'Saved' : 'Save'; }
+  for (const i of all('.cmpn')) { const n = picks().length; i.textContent = n || ''; i.title = n ? `${n} of 3 funds chosen` : ''; } }
 // Sharing. A link carries what the visitor chose on the page. Pictures and PDFs are drawn by assets/report/report.js, loaded on the first tap.
 let touched = false;
 const controls = () => all('#main input[id],#main select[id]'), slugOf = f => (f.u.split('/')[1] || f.n.toLowerCase().replace(/[^a-z0-9]+/g, '-'));
@@ -48,7 +55,7 @@ function shareText() {
   if ($('cmpf') && picks().length > 1) { const F = read('cmpd').funds; return `*GIFT City funds side by side*\n${picks().map(n => '• ' + F.find(f => f.n == n)?.l).join('\n')}\n` + end; }
   const sub = document.querySelector('#main .sub')?.textContent.trim(); return `*${h}*\n${say && touched ? say : sub || ''}\n` + end;
 }
-const kit = base => kit.p ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = base + 'assets/report/report.js?v=fed22ed2'; s.onload = () => ok(window.gcrReport); s.onerror = () => { kit.p = null; no(Error('report')); }; document.head.append(s); });
+const kit = base => kit.p ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = base + 'assets/report/report.js?v=6b32f513'; s.onload = () => ok(window.gcrReport); s.onerror = () => { kit.p = null; no(Error('report')); }; document.head.append(s); });
 const save = f => { const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); };
 async function hand(f) {
   if (!(phone() || matchMedia('(pointer:coarse)').matches) || !navigator.canShare?.({ files: [f] })) { save(f); return toast('Saved in your downloads.'); }
@@ -99,30 +106,117 @@ function shell() {
   // Search
   const q = $('topq'), dd = $('dd'), root = $('logo').getAttribute('href').replace(/#.*/, ''), base = document.querySelector('link[rel=stylesheet]').getAttribute('href').replace(/assets\/css.*/, ''); let list, sel = -1;
   function hide() { dd.hidden = true; q.setAttribute('aria-expanded', 'false'); sel = -1; }
+  // Before anything is typed, a few pages to start from
+  const line = (u, n, k) => { const a = go(u, n); a.role = 'option'; a.append(el('small', '', k)); return a; };
+  const hints = () => { dd.replaceChildren(el('p', '', 'Type a fund, a bank or a word such as “exit charge”. Or start here:'), ...[['lab/find-my-fund/', 'Find My Fund', 'Tool'], ['funds/costs/', 'Yearly cost of each fund', 'Funds'], ['learn/gift-city-minimum-investment/', 'How much do I need?', 'Guide'], ['learn/gift-city-taxation/', 'How is it taxed?', 'Guide'], ['glossary/', 'What a word means', 'Glossary']].map(x => line(...x))); sel = -1; dd.hidden = false; q.setAttribute('aria-expanded', 'true'); };
   const find = async () => {
-    const t = q.value.trim().toLowerCase(); if (t.length < 2) return hide();
+    const t = q.value.trim().toLowerCase(); if (t.length < 2) return t ? hide() : hints();
     list ??= fetch(base + 'assets/search.json').then(r => r.json()); let L; try { L = await list; } catch { list = null; return; } if (q.value.trim().toLowerCase() != t) return;
     const hit = L.filter(x => t.split(/\s+/).every(w => x[1].toLowerCase().includes(w))).sort((a, b) => a[1].toLowerCase().indexOf(t) - b[1].toLowerCase().indexOf(t)).slice(0, 8);
-    dd.replaceChildren(...hit.map(([u, n, k]) => { const a = document.createElement('a'), s = document.createElement('small'); a.href = window.pageLink ? pageLink(u) : root + u; a.role = 'option'; a.textContent = n; s.textContent = k; a.append(s); return a; }));
+    dd.replaceChildren(...hit.map(x => line(...x)));
     if (!hit.length) { const p = document.createElement('p'); p.textContent = 'Nothing matches. Try a fund house or a bank name.'; dd.append(p); } sel = -1; dd.hidden = false; q.setAttribute('aria-expanded', 'true');
   };
   q.addEventListener('input', find); q.addEventListener('focus', find); dd.addEventListener('click', () => { q.value = ''; hide(); });
-  q.addEventListener('keydown', e => { const a = all('a', dd); if (!a.length || dd.hidden) return; if (e.key == 'ArrowDown' || e.key == 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key == 'ArrowDown' ? 1 : -1) + a.length) % a.length; a.forEach((x, i) => x.classList.toggle('on', i == sel)); } if (e.key == 'Enter') (a[sel] || a[0]).click(); });
+  q.addEventListener('keydown', e => { const a = all('a', dd); if (!a.length || dd.hidden) return; if (e.key == 'ArrowDown' || e.key == 'ArrowUp') { e.preventDefault(); sel = (sel + (e.key == 'ArrowDown' ? 1 : -1) + a.length) % a.length; a.forEach((x, i) => x.classList.toggle('on', i == sel)); } if (e.key == 'Enter' && (q.value.trim() || a[sel])) (a[sel] || a[0]).click(); });
 
   document.addEventListener('click', async e => {
     const w = e.target.closest('[data-who]'); if (w && w != H) who(w.dataset.who);
     const c = e.target.closest('[data-cmp]'); if (c) { let l = picks(), n = c.dataset.cmp; if (l.includes(n)) l = l.filter(x => x != n); else if (l.length > 2) return toast('You can compare up to three funds. Clear one on the Compare page first.'); else l.push(n); keep('gcrCmp', JSON.stringify(l)); marks(); toast(l.includes(n) ? `Added. ${l.length} of 3 funds on the Compare page.` : 'Removed from Compare.'); }
+    const f = e.target.closest('[data-fav]'); if (f) { let l = favs(), k = f.dataset.fav; if (l.includes(k)) l = l.filter(x => x != k); else if (l.length > 4) return toast('You can save up to five funds. Tap a filled heart to remove one.'); else l.push(k); keep('gcrFav', l.length ? JSON.stringify(l) : null); marks(); toast(l.includes(k) ? `Saved on this device. ${l.length} of 5, shown first on the home page.` : 'Removed from your saved funds.'); if ($('mine')) mine(); }
+    const m = e.target.closest('.im'); if (m && m != tell.by) tell(m); else if (!e.target.closest('#tell')) tell();
     const o = e.target.closest('[data-openall]'); if (o) { const d = all('.acc'), on = d.some(x => !x.open); d.forEach(x => { x.open = on; }); o.textContent = on ? 'Close all' : 'Open all'; }
     const h = e.target.closest('[data-ask]'); if (h) h.href = `https://wa.me/${h.dataset.ask}?text=` + encodeURIComponent(`Hi, I was reading “${document.querySelector('#main h1').textContent.trim()}” on GIFT City Radar and would like to understand it better.\n${pageUrl()}\n\nMy question: `);
     const s = e.target.closest('[data-share]'); if (s) share(s, e, base);
   });
+  document.addEventListener('keydown', e => { if (e.key == 'Escape' && tell.by) { const b = tell.by; tell(); b.focus(); } });
   marks();
+}
+// The small "i" marks: one box that explains the word beside it
+function tell(b) {
+  $('tell')?.remove(); tell.by?.setAttribute('aria-expanded', 'false'); tell.by = b; if (!b) return; b.setAttribute('aria-expanded', 'true');
+  const t = el('div', '', null, [el('p', '', b.dataset.t), go(b.dataset.u, 'See the glossary')]), r = b.getBoundingClientRect(); t.id = 'tell'; t.role = 'status'; document.body.append(t);
+  t.style.left = Math.max(12, Math.min(r.left - 20, document.documentElement.clientWidth - t.offsetWidth - 12)) + 'px'; t.style.top = r.bottom + scrollY + 8 + 'px';
+}
+// Saved funds and "Since your last visit" on the home page. Everything is kept on the visitor's device.
+const AWAY = 6 * 36e5, visitDay = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).replace('Sept', 'Sep');
+// Keeps two copies of the facts: this visit's and the one before. Returns the earlier one, or null on a first visit.
+function before(key, now) {
+  let s; try { s = JSON.parse(saved(key)); } catch {} const t = Date.now();
+  if (!s?.cur) s = { cur: { t, d: now } }; else if (t - s.cur.t > AWAY) s = { prev: s.cur, cur: { t, d: now } }; else if (!s.prev) s.cur.d = now;
+  keep(key, JSON.stringify(s)); return s.prev || null;
+}
+const sinceBox = (box, t, items, done) => { const x = el('button', 'btn btn-g', 'Hide'); x.type = 'button'; x.onclick = done; box.replaceChildren(el('div', 'radh', null, [el('h2', 't', 'Since your last visit'), el('span', 'tlsub', visitDay(t)), x]), el('ul', 'b', null, items.slice(0, 8)), ...(items.length > 8 ? [el('p', 'note', `And ${items.length - 8} more changes.`)] : [])); box.hidden = false; };
+const unseen = key => { try { const s = JSON.parse(saved(key)); delete s.prev; s.cur.t = Date.now(); keep(key, JSON.stringify(s)); } catch {} };
+let visitList;
+async function mine() {
+  let V; try { V = await (visitList ??= fetch(siteRoot() + 'assets/visit.json').then(r => r.json())); } catch { visitList = null; return; }
+  const box = $('mine'); if (!box) return; const fav = favs().filter(k => V.f[k]), F = $('favs'), S = $('since'), now = { f: Object.fromEntries(Object.entries(V.f).map(([k, x]) => [k, x[7]])), r: V.r.map(x => x[0]), n: V.n.map(x => x[0]) };
+  F.hidden = !fav.length;
+  if (fav.length) {
+    const cmp = el('button', 'btn btn-g', fav.length > 3 ? 'Compare the first three' : 'Compare them'); cmp.type = 'button'; cmp.onclick = () => { keep('gcrCmp', JSON.stringify(fav.slice(0, 3).map(k => V.f[k][6]))); location.href = href('lab/compare/'); };
+    F.replaceChildren(el('div', 'radh', null, [el('h2', 't', 'Your saved funds'), el('span', 'tlsub', `${fav.length} of 5, kept on this device`)]), el('div', 'favl', null, fav.map(k => { const [l, aif, focus, min, nav, day] = V.f[k], h = document.createElement('button'); h.type = 'button'; h.className = 'hrt'; h.dataset.fav = k; h.setAttribute('aria-label', 'Remove ' + l); h.innerHTML = '<svg class="i" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 20.500C5 15.500 3 12 3 8.700 3 6 5 4 7.500 4 9.500 4 11.200 5.200 12 7c.8-1.800 2.500-3 4.500-3C19 4 21 6 21 8.700c0 3.300-2 6.800-9 11.800z"/></svg>';
+      return el('div', 'favr', null, [h, el('span', '', null, [go(`fund/${k}/`, l), el('small', '', `${aif ? 'AIF. ' : ''}${focus}`)]), el('span', 'favn', null, [el('b', '', min ? usd(min) : 'Not available yet'), el('small', '', 'Minimum')]), el('span', 'favn', null, [el('b', '', nav || (day ? 'Several classes' : 'Not available yet')), el('small', '', day ? 'NAV, ' + visitDay(day) : 'NAV')])]); })), ...(fav.length > 1 ? [el('p', 'gfb', null, [cmp])] : []));
+  }
+  const old = before('gcrSeen', now), items = [], WHAT = ['the minimum', 'the exit charge', 'the yearly cost', 'who can invest'];
+  if (old) {
+    const d = old.d, li = (...k) => el('li', '', null, k);
+    for (const k of [...Object.keys(V.f)].sort((a, b) => fav.includes(b) - fav.includes(a))) {
+      const a = d.f[k], b = now.f[k]; if (a == null) { items.push(li('New fund: ', go(`fund/${k}/`, V.f[k][0]))); continue; } if (a == b) continue;
+      const A = a.split('.'), B = b.split('.'), add = WHAT.filter((_, i) => !A[i] && B[i]), ch = WHAT.filter((_, i) => A[i] && A[i] != B[i]), say = l => l.join(', ').replace(/, ([^,]*)$/, ' and $1');
+      items.push(li(...(fav.includes(k) ? ['Saved fund, '] : []), go(`fund/${k}/`, V.f[k][0]), `: ${[ch.length && say(ch) + ' changed', add.length && 'we added ' + say(add)].filter(Boolean).join('; ')}`));
+    }
+    for (const [id, t] of V.r) if (!d.r.includes(id)) items.push(li('Rule change: ', go('rules/', t)));
+    for (const [id, t] of V.n) if (!d.n.includes(id)) items.push(li('News: ', go(`news/${id}/`, t)));
+  }
+  S.hidden = true; if (items.length) sinceBox(S, old.t, items, () => { unseen('gcrSeen'); mine(); }); box.hidden = F.hidden && S.hidden; marks();
+}
+// "Is GIFT City right for me?": fixed questions and fixed answers
+function chat() {
+  const MIN = +$('chat').dataset.min, A = {}, Q = [
+    ['live', 'Where do you live?', { res: 'In India', nri: 'Outside India' }],
+    ['goal', 'What do you want the money to do?', { out: 'Grow outside India', in: 'Grow in India', fd: 'Earn interest in dollars', life: 'Cover my family with life insurance' }],
+    ['amt', 'How much are you thinking of?', { a: `Less than USD ${MIN}`, b: `USD ${MIN} to 5,000`, c: 'USD 5,000 to 150,000', d: 'More than USD 150,000' }],
+    ['time', 'When might you need it back?', { a: 'Within 6 months', b: '6 months to 2 years', c: '2 to 5 years', d: 'After 5 years' }],
+    ['fall', 'If it fell by 20% for a while, what would you do?', { wait: 'I could wait', need: 'I would have to take it out' }]], ask = () => Q.filter(([k]) => !(k == 'fall' && (A.goal == 'fd' || A.goal == 'life')) && !(k == 'time' && A.goal == 'life'));
+  // [for, against]. A line that starts with ! is enough by itself to say no.
+  const weigh = () => {
+    const y = [], n = [], r = A.live == 'res', fund = A.goal == 'out' || A.goal == 'in', L = (t, u, a) => [t, u, a];
+    if (A.goal == 'out') r ? y.push(L('Global funds here are made for residents, and the fund handles the foreign shares and the Indian tax on them.', 'funds/outbound/', 'See global funds')) : n.push(L('Only a few global funds here name NRIs. A broker where you live may give you more choice.', 'funds/outbound/', 'See which ones do'));
+    if (A.goal == 'in') r ? n.push(L('!Most India-focused funds here do not accept residents. A rupee mutual fund in India invests in the same companies.', 'funds/inbound/', 'See who each fund accepts')) : y.push(L('India-focused funds here are made for people abroad. You pay and are paid in dollars, and need no NRE or NRO account for the fund.', 'funds/inbound/', 'See India-focused funds'));
+    if (A.goal == 'fd') { if (!r) y.push(L('You can book dollar deposits from 7 days to 5 years, and the interest is exempt from Indian tax for you.', 'fd-rates/', 'See the rates')); else if (A.time == 'a') y.push(L('You can book a dollar deposit below 180 days, at banks that accept residents.', 'fd-rates/', 'See the rates')); else n.push(L('!Residents can book only deposits below 180 days here.', 'learn/gift-city-for-residents/', 'Why there is a limit')); n.push(L('There is no DICGC deposit insurance in GIFT City, so the bank itself matters.', 'learn/is-gift-city-safe/', 'What protects you')); }
+    if (A.goal == 'life') { y.push(L('Life cover is sold here in dollars. It suits a family whose future costs are in dollars.', 'insurance/', 'See the plans')); n.push(L('If your family will spend in rupees, a rupee plan avoids the exchange rate. Each insurer also has its own country list.', 'insurance/', 'Who can buy')); }
+    if (fund) {
+      if (A.amt == 'a') n.push(L(`!The smallest retail fund minimum is USD ${MIN}.`, 'learn/gift-city-minimum-investment/', 'Every published minimum')); else if (A.amt == 'b') n.push(L('Only some retail funds start this low.', 'learn/gift-city-minimum-investment/', 'See which ones')); else if (A.amt == 'c') y.push(L('Your amount is enough for most retail funds.', 'funds/', 'See the list')); else y.push(L('Retail funds and AIFs are both within reach. An AIF is sold in private and has different risks.', 'learn/gift-city-aif/', 'What is an AIF?'));
+      if (A.time == 'a') n.push(L('!Six months is too short for a fund that holds shares. Most also charge you for leaving that early.', 'funds/costs/', 'What funds cost')); else if (A.time == 'b') n.push(L('Many funds charge for leaving in the first one to two years' + (A.goal == 'out' ? ', and tax inside a global fund is higher until 24 months have passed.' : '.'), 'lab/returns-calculator/', 'Work out what is left')); else y.push(L('You can stay past the time when most exit charges end.', 'lab/find-my-fund/', 'Match funds to your time'));
+      if (A.fall == 'need') n.push(L('!Funds that hold shares do fall by 20% or more at times. Money you cannot leave alone does not belong in one.', 'learn/is-gift-city-safe/', 'What can go wrong')); else y.push(L('You can wait through a fall, which every fund of shares will have at some point.', 'learn/is-gift-city-safe/', 'Read the risks'));
+    } else { if (A.goal == 'fd' && A.amt == 'a') n.push(L('Many banks ask for at least USD 1,000.', 'fd-rates/', 'Open a bank’s page to see its minimum')); }
+    if (r && A.goal != 'in') n.push(L('You send the money under a yearly limit of USD 250,000, and your bank collects TCS on part of a large amount.', 'learn/gift-city-for-residents/', 'Limits and TCS')); if (!r) n.push(L('The country you live in may still tax you, whatever India does.', 'learn/gift-city-for-nri/', 'Check your country'));
+    return [y, n];
+  };
+  const draw = focus => {
+    const qs = ask(), next = qs.find(([k]) => !A[k]), log = $('chlog'), q = $('chq');
+    log.replaceChildren(...qs.filter(([k]) => A[k]).map(([k, t, o]) => { const b = el('button', 'chb', 'Change'); b.type = 'button'; b.setAttribute('aria-label', 'Change: ' + t); b.onclick = () => { for (const [x] of Q.slice(Q.findIndex(z => z[0] == k))) delete A[x]; draw(1); }; return el('div', 'chr', null, [el('p', 'chs', t), el('p', 'cha', o[A[k]]), b]); }));
+    if (next) { const [k, t, o] = next, bs = Object.entries(o).map(([v, n]) => { const b = el('button', 'btn btn-g', n); b.type = 'button'; b.onclick = () => { A[k] = v; draw(1); }; return b; }); q.replaceChildren(el('p', 'chs', `${qs.indexOf(next) + 1}. ${t}`), el('div', 'cho', null, bs)); if (focus) bs[0].focus({ preventScroll: true }); }
+    else {
+      const [y, n] = weigh(), no = n.some(x => x[0][0] == '!'), li = ([t, u, a]) => el('li', '', null, [t.replace(/^!/, '') + ' ', go(u, a)]), again = el('button', 'btn btn-g', 'Start again'); again.type = 'button'; again.onclick = () => { for (const k in A) delete A[k]; draw(1); };
+      const v = el('p', 'verdict', no ? 'GIFT City does not fit what you described. The first reason is below.' : n.length > y.length ? 'It can work, but read what speaks against it first.' : 'It can fit what you described. Read both sides.'); v.tabIndex = -1; n.sort((a, b) => (b[0][0] == '!') - (a[0][0] == '!'));
+      const P = (h, l) => l.length ? [el('section', 'chp', null, [el('h2', '', h), el('ul', 'b', null, l.map(li))])] : []; q.replaceChildren(v, el('div', 'ch2', null, no ? [...P('What speaks against it', n), ...P('What speaks for it', y)] : [...P('What speaks for it', y), ...P('What speaks against it', n)]), again); if (focus) v.focus({ preventScroll: true });
+    }
+    if (focus) q.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  draw();
 }
 let off = [];
 const when = f => { addEventListener('who', f); off.push(f); };
 
 function start() {
-off.forEach(f => removeEventListener('who', f)); off = []; if (!window.pageLink) sentLink(); marks(); oldNav(); touched = false;
+off.forEach(f => removeEventListener('who', f)); off = []; if (!window.pageLink) sentLink(); marks(); oldNav(); touched = false; tell();
+  if ($('mine')) setTimeout(mine, 300);
+
+  // After the third fund page in one visit, offer the Compare page once
+  { const b = document.querySelector('#main [data-cmp]'), get = k => { try { return JSON.parse(sessionStorage.getItem(k)); } catch { return null; } }, put = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch {} }; $('ctip')?.remove();
+    if (b) { const l = (get('gcrOpen') || []).filter(n => n != b.dataset.cmp); l.push(b.dataset.cmp); put('gcrOpen', l.slice(-3));
+      if (l.length > 2 && !get('gcrTip')) { const yes = el('button', 'btn btn-p', 'Compare them'), no = el('button', 'btn btn-g', 'Not now'), t = el('aside', '', null, [el('p', '', 'You have opened three funds. Would you like to see them side by side?'), yes, no]); t.id = 'ctip'; yes.type = no.type = 'button'; no.onclick = () => { put('gcrTip', 1); t.remove(); }; yes.onclick = () => { put('gcrTip', 1); keep('gcrCmp', JSON.stringify(l.slice(-3))); location.href = href('lab/compare/'); }; document.querySelector('#main .pgt').after(t); } } }
 
   if ($('faqL')) {
     const show = k => { for (const b of all('[data-lt]')) b.setAttribute('aria-pressed', b.dataset.lt == k); for (const d of all('[data-lq]')) d.hidden = d.dataset.lq != k; };
@@ -132,10 +226,10 @@ off.forEach(f => removeEventListener('who', f)); off = []; if (!window.pageLink)
 
   if ($('cmpd')) {
     const D = read('cmpd'), S = [1, 2, 3].map(i => $('c' + i)), draw = () => {
-      const F = S.map(s => D.funds.find(f => f.n == s.value)).filter((f, i, a) => f && a.indexOf(f) == i), out = $('cmpout'); keep('gcrCmp', JSON.stringify(F.map(f => f.n))); if (!window.pageLink) history.replaceState(null, '', pageUrl());
+      const F = S.map(s => D.funds.find(f => f.n == s.value)).filter((f, i, a) => f && a.indexOf(f) == i), out = $('cmpout'); keep('gcrCmp', JSON.stringify(F.map(f => f.n))); marks(); if (!window.pageLink) history.replaceState(null, '', pageUrl());
       if (!F.length) { out.innerHTML = '<p class="none">Choose a fund to begin.</p>'; return; }
       const T = document.createElement('table'), put = (r, t, h, u) => { const c = document.createElement(h ? 'th' : 'td'); if (u) { const a = document.createElement('a'); a.href = window.pageLink ? pageLink(u) : '../../' + u; a.textContent = t; c.append(a); } else c.textContent = t || 'Not available yet'; if (!t) c.className = 'no'; else c.classList.add('pre'); r.append(c); };
-      const h = T.createTHead().insertRow(); put(h, 'Fact', 1); F.forEach(f => put(h, f.l, 1, f.u)); const B = T.createTBody(); D.rows.forEach((n, i) => { const r = B.insertRow(); put(r, n, 1); F.forEach(f => put(r, f.v[i])); });
+      const h = T.createTHead().insertRow(); put(h, 'Fact', 1); F.forEach(f => put(h, f.l, 1, f.u)); const B = T.createTBody(); D.rows.forEach((n, i) => { const r = B.insertRow(); put(r, n, 1); if (D.im[n]) { const b = el('button', 'im'); b.type = 'button'; [b.dataset.t, b.dataset.u] = D.im[n]; b.setAttribute('aria-label', `What does “${n}” mean?`); r.cells[0].append(b); } F.forEach(f => put(r, f.v[i])); });
       const w = document.createElement('div'); w.className = 'tw cmt'; w.tabIndex = 0; w.append(T); out.replaceChildren(w); if (F.some(f => /^AIF/.test(f.v[1])) && F.some(f => !/^AIF/.test(f.v[1]))) { const p = document.createElement('p'); p.className = 'srcn'; p.textContent = 'You are comparing a retail fund with an AIF. The minimum, the rules and the risks are different, so do not judge them by cost alone.'; out.prepend(p); }
     };
     const sent = (new URLSearchParams(location.search).get('f') || '').split(',').map(x => D.funds.find(f => slugOf(f) == x)?.n).filter(Boolean).slice(0, 3);
@@ -161,17 +255,65 @@ off.forEach(f => removeEventListener('who', f)); off = []; if (!window.pageLink)
   }
 
   if ($('fundfilter')) {
-    const rows = all('.fgrp tbody tr');
+    const rows = all('.fgrp tbody tr'), home = rows.map(r => r.parentNode), MORE = ['fho', 'fco', 'fex', 'flo'], box = document.querySelector('#fundfilter .more');
     const mine = () => { $('live').value = H.dataset.who || ''; $('live').dispatchEvent(new Event('change', { bubbles: true })); }; when(mine); if (H.dataset.who) $('live').value = H.dataset.who;
-    on($('fundfilter'), () => {
-      const q = $('q').value.trim().toLowerCase(), who = $('live').value, kind = $('kind').value, max = +$('min').value, cls = $('cls').value; let n = 0;
+    // A fact we do not have goes to the end of the list, whatever the order
+    const by = { min: r => +r.dataset.min || 1e12, exit: r => r.dataset.end === '' ? 1e9 : +r.dataset.end, cost: r => r.dataset.cost === '' ? 1e9 : +r.dataset.cost }; let order = '';
+    const draw = () => {
+      const q = $('q').value.trim().toLowerCase(), who = $('live').value, kind = $('kind').value, max = +$('min').value, cls = $('cls').value, [ho, co, ex, lo] = MORE.map(i => $(i).value), more = MORE.filter(i => $(i).value).length; let n = 0;
+      if ($('sort').value != order) { order = $('sort').value; const l = rows.map((r, i) => [r, i]); if (order) l.sort((a, b) => by[order](a[0]) - by[order](b[0]) || a[1] - b[1]); l.forEach(([r, i]) => home[i].append(r)); }
       for (const r of rows) {
-        const ok = (!q || r.cells[0].textContent.toLowerCase().includes(q)) && (!who || r.dataset[who] == 'Yes') && (!kind || r.dataset.type == kind) && (!cls || r.dataset.cls == cls) && (!max || (+r.dataset.min && +r.dataset.min <= max));
+        const d = r.dataset, ok = (!q || (r.cells[0].textContent + ' ' + d.house).toLowerCase().includes(q)) && (!who || d[who] == 'Yes') && (!kind || d.type == kind) && (!cls || d.cls == cls) && (!max || (+d.min && +d.min <= max)) && (!ho || d.house == ho) && (!co || (co == 'p' ? 'priced' in d : d.cost !== '' && +d.cost <= +co)) && (!ex || (d.end !== '' && +d.end <= +ex)) && (!lo || (d.lock !== '' && (lo == 'no') == (+d.lock == 0)));
         r.hidden = !ok; n += ok;
       }
-      $('fundcount').textContent = n + (n == 1 ? ' fund' : ' funds') + (who ? ` open to ${who == 'nri' ? 'NRIs' : 'residents'}, going by the papers we have. Choose “Anywhere” to see all ${rows.length}.` : ''); $('nofund').hidden = n > 0; for (const g of all('.fgrp')) { const k = all('tbody tr:not([hidden])', g).length; g.hidden = !k; g.querySelector('.cnt').textContent = k; }
+      $('moren').textContent = more ? ` (${more} in use)` : ''; if (more) box.open = true;
+      $('fundcount').textContent = n + (n == 1 ? ' fund' : ' funds') + (who ? ` open to ${who == 'nri' ? 'NRIs' : 'residents'}, going by the papers we have. Choose “Anywhere” to see all ${rows.length}.` : '') + (co || ex || lo ? `${who ? '' : '.'} Funds that do not state the facts you filter by are left out.` : ''); $('nofund').hidden = n > 0; for (const g of all('.fgrp')) { const k = all('tbody tr:not([hidden])', g).length; g.hidden = !k; g.querySelector('.cnt').textContent = k; }
+    };
+    on($('fundfilter'), draw); $('fclear').addEventListener('click', () => { for (const c of all('#fundfilter input,#fundfilter select')) c.value = ''; touched = false; draw(); $('q').focus(); });
+  }
+
+  // Cost table: a tap on a heading sorts by it. Blank figures stay at the end.
+  if ($('costs')) {
+    const T = $('costs'), body = T.tBodies[0], rows = [...body.rows];
+    for (const b of all('[data-k]', T)) b.addEventListener('click', () => { const k = b.dataset.k, h = b.parentNode, up = h.ariaSort != 'ascending', num = k == 'd' || k == 'r', v = r => r.dataset[k];
+      for (const x of all('th[aria-sort]', T)) x.removeAttribute('aria-sort'); h.setAttribute('aria-sort', up ? 'ascending' : 'descending');
+      body.append(...[...rows].sort((a, c) => (v(a) === '') - (v(c) === '') || (num ? v(a) - v(c) : v(a) < v(c) ? -1 : v(a) > v(c) ? 1 : 0) * (up ? 1 : -1) || (a.dataset.n < c.dataset.n ? -1 : 1))); });
+  }
+
+  // New fund offers: open, coming or closed is worked out from today's date in India
+  if ($('offers')) {
+    const today = new Date(Date.now() + 198e5).toISOString().slice(0, 10); let open = 0;
+    for (const o of all('#offers article')) { const a = o.dataset.opens, z = o.dataset.closes, soon = a > today, live = z && z >= today && !soon; open += !!live; o.querySelector('.st').textContent = soon ? 'Opens ' + visitDay(a) : live ? 'Open now' : z ? 'Closed' : 'Closing date not published'; o.querySelector('.st').classList.toggle('a', !!(live || soon)); o.querySelector('.calb').hidden = !(live || (soon && z));
+      o.querySelector('[data-cal]').onclick = () => { const n = d => d.replace(/-/g, ''), next = new Date(Date.parse(z) + 864e5).toISOString().slice(0, 10), t = o.dataset.t.replace(/[,;\\]/g, '\\$&');
+        const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//GIFT City Radar//EN', 'BEGIN:VEVENT', `UID:${n(z)}-${t.replace(/\W+/g, '')}@giftcityradar.com`, `DTSTAMP:${n(today)}T000000Z`, `DTSTART;VALUE=DATE:${n(z)}`, `DTEND;VALUE=DATE:${n(next)}`, `SUMMARY:Last day of first offer: ${t}`, 'DESCRIPTION:From GIFT City Radar. Check the date with the fund house. Not advice.', 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:First offer closes in two days', 'TRIGGER:-P2D', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+        save(new File([ics], 'gift-city-offer-last-day.ics', { type: 'text/calendar' })); toast('Open the file to add the date to your calendar.'); }; }
+    $('nooffer').hidden = open > 0;
+  }
+
+  if ($('fmfund')) {
+    const D = read('fmd'), IN = Object.fromEntries([...$('fw').options].map(o => [o.value, o.text])), names = { in: 'residents of India' };
+    const mine = () => { const w = H.dataset.who, v = $('fw').value; if (w == 'res') $('fw').value = 'in'; else if (v == 'in') $('fw').value = 'gulf'; $('fw').dispatchEvent(new Event('change', { bubbles: true })); }; when(mine); if (H.dataset.who == 'nri') $('fw').value = 'gulf';
+    on($('fmfund').querySelector('form'), () => {
+      const at = $('fw').value, r = at == 'in', amt = val('fa', 1, 1e9), want = $('fi').value, stay = +$('fh').value, kind = $('fk').value, cost = $('fy').value, out = $('fmout'); $('fa-h').textContent = r ? 'Residents can send up to USD 250,000 in a financial year' : 'A fund can ask for more than its minimum';
+      if (!(amt > 0)) { out.replaceChildren(el('p', 'none', 'Type an amount to begin.')); return; }
+      const fit = [], may = [], no = { who: 0, min: 0, time: 0 };
+      for (const f of D) {
+        const [slug, , aif, side, nri, res, min, end, lock, priced, bar] = f, can = r ? res : nri, lim = stay == 6 ? 11 : stay, miss = [];
+        if ((want && side && side != want) || (kind && (kind == 'a') != !!aif) || (cost && !priced)) continue;
+        if (can == 'No' || bar.includes(at)) { no.who++; continue; } if (min > amt) { no.min++; continue; } if ((end != null && end > lim) || (lock && lock > lim)) { no.time++; continue; }
+        if (can != 'Yes') miss.push(r ? 'whether residents can invest' : 'whether NRIs can invest'); if (!min) miss.push('the minimum'); if (end == null) miss.push('when the exit charge ends'); if (!side && want) miss.push('where it invests'); (miss.length ? may : fit).push([f, miss]);
+      }
+      const title = f => [go(`fund/${f[0]}/`, f[1]), ...(f[2] ? [el('i', 'atag', 'AIF')] : []), ...(f[11] ? [' †'] : [])], yrs = m => m % 12 ? `${m} ${m == 1 ? 'month' : 'months'}` : m == 12 ? '1 year' : `${m / 12} years`;
+      const card = ([f]) => { const b = el('button', 'btn btn-g', null, [el('span', '', 'Compare')]); b.type = 'button'; b.dataset.cmp = f[12]; b.setAttribute('aria-pressed', 'false'); return el('li', '', null, [el('div', '', null, [el('b', '', null, title(f)), el('small', '', [`From ${usd(f[6])}`, f[7] ? `exit charge ends after ${yrs(f[7])}` : 'no exit charge', f[8] == null ? 'lock-in not stated' : f[8] ? `locked for ${yrs(f[8])}` : 'no lock-in', f[9] ? 'cost published' : 'cost not published'].join(' · '))]), b]); };
+      const part = (h, l, hint, make) => l.length ? [el('details', 'acc', null, [el('summary', '', null, [el('h2', '', h), el('span', '', hint)]), el('div', '', null, [el('ul', 'b', null, l.map(make))])])] : [], why = [no.who && `${no.who} ${no.who == 1 ? 'is' : 'are'} closed to ${r ? 'residents of India' : 'you, going by where you live'}`, no.min && `${no.min} ${no.min == 1 ? 'needs' : 'need'} a larger amount`, no.time && `${no.time} would still charge you or hold your money when you want to leave`].filter(Boolean);
+      const both = fit.some(x => x[0][2]) && fit.some(x => !x[0][2]);
+      out.replaceChildren(el('p', 'verdict', fit.length ? `${fit.length} ${fit.length == 1 ? 'fund fits' : 'funds fit'} your answers.` : 'No fund fits all your answers.'), ...(fit.length ? [el('ul', 'fml2', null, fit.map(card))] : []), ...part(`${may.length} more may fit`, may, 'A fact is missing', ([f, m]) => el('li', '', null, [...title(f), `: we do not know ${m.join(', ').replace(/, ([^,]*)$/, ' or $1')}`])), ...(why.length ? [el('p', 'note', `Left out: ${why.join('. ')}.`.replace(/\. (\d)/g, '; $1'))] : []),
+        ...(at == 'us' || at == 'ca' ? [el('p', 'srcn', `Each fund decides whether it takes investors from ${IN[at] == 'Canada' ? 'Canada' : 'the United States'}, and few say so on their page. Ask before you plan around any of these.`)] : []), ...(r && amt > 25e4 ? [el('p', 'srcn', 'This amount is above what one resident can send abroad in a financial year, USD 250,000 for all purposes together.')] : []), ...(both ? [el('p', 'note', 'An AIF is sold in private, and its rules and risks are different from a retail fund.')] : []), ...([...fit, ...may].some(x => x[0][11]) ? [el('p', 'note', '† Facts not from the fund house. Please double check before you decide.')] : []));
+      marks();
     });
   }
+
+  if ($('chat')) chat();
 
   // Lists with a search box and selects: fund managers, banks and news
   for (const f of all('form[data-list]')) {
@@ -191,6 +333,10 @@ off.forEach(f => removeEventListener('who', f)); off = []; if (!window.pageLink)
       const v = r => +r.querySelector(`[data-t="${t}"]`).dataset.v;
       body.append(...($('order').value == 'hi' ? [...first].sort((a, b) => v(b) - v(a)) : first));
     };
+    // What changed in the table since the visitor last opened this page
+    const now = Object.fromEntries(first.map(r => [r.cells[0].querySelector('a').textContent, all('[data-t]', r).map(c => c.firstChild?.nodeType == 3 ? c.firstChild.data.trim() : '')])), T = all('#fdlist thead [data-t]').map(c => c.textContent), old = before('gcrRates', now);
+    if (old) { const items = []; for (const b in now) { const a = old.d[b]; if (!a) { items.push(el('li', '', 'New bank: ' + b)); continue; } const ch = T.map((t, i) => now[b][i] == a[i] ? '' : `${t} ${now[b][i] ? now[b][i] + '%' : 'no rate'} (was ${a[i] ? a[i] + '%' : 'no rate'})`).filter(Boolean); if (ch.length) items.push(el('li', '', null, [el('b', '', b + ': '), ch.slice(0, 3).join(', ') + (ch.length > 3 ? ` and ${ch.length - 3} more` : '')])); }
+      if (items.length) { const box = el('div', 'snc'); $('fdlist').closest('.band').prepend(box); sinceBox(box, old.t, items, () => { unseen('gcrRates'); box.remove(); }); } }
     $('term').addEventListener('change', show); $('order').addEventListener('change', show); show();
   }
 

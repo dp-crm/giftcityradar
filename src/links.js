@@ -16,7 +16,7 @@ const topics = [
   ['[Ff]eeder funds?', aif + '#how-a-feeder-fund-works'],
   ['[Aa]ccredited investors?', aif + '#who-is-an-accredited-investor'],
   ['Category (?:I|II|III)(?: AIFs?)?', aif + '#category-i-ii-and-iii'],
-  ['[Ff]unds? of funds?', word('fund-of-funds')], ['[Cc]lose-ended', word('close-ended-fund')], ['[Pp]lacement memorandum', word('placement-memorandum')], ['RBI reference rate|reference rate', word('reference-rate')], ['redemption NAV|NAVs?', word('nav')], ['[Ee]xit charges?', word('exit-charge')], ['GIFT Nifty', word('gift-nifty')],
+  ['[Ff]unds? of funds?', word('fund-of-funds')], ['[Cc]lose-ended', word('close-ended-fund')], ['[Pp]lacement memorandum', word('placement-memorandum')], ['RBI reference rate|reference rate', word('reference-rate')], ['redemption NAV|NAVs?', word('nav')], ['[Ee]xit charges?', word('exit-charge')], ['GIFT Nifty', word('gift-nifty')], ['expense ratios?|total yearly cost', 'funds/costs/'],
   ['Direct (?:or|and) (?:the )?Regular|Direct plan|Regular plan', 'learn/how-to-invest-in-gift-city/#direct-or-through-a-distributor'],
   ['IFSCA', what + '#who-makes-the-rules'], ['International Financial Services Centre|IFSC', what],
   ['India-focused (?:GIFT City )?funds?|[Ii]nbound funds?', 'funds/inbound/'], ['[Gg]lobal funds?|[Oo]utbound funds?', 'funds/outbound/'], ['[Rr]etail funds?', 'funds/'],

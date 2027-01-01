@@ -12,6 +12,7 @@ const P = {
   back: '<path d="M15 5l-7 7 7 7"/>', share: '<circle cx="18" cy="5" r="2.800"/><circle cx="6" cy="12" r="2.800"/><circle cx="18" cy="19" r="2.800"/><path d="M8.500 10.700l7-4.200M8.500 13.300l7 4.200"/>',
   pic: '<rect x="3" y="4" width="18" height="16" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.800"/><path d="M4 18l5.500-5 3.500 3 3-2.500 4.500 4"/>',
   wa: '<path d="M3 21l1.600-4.600A8.500 8.500 0 1 1 8 19.600z"/><path d="M9 8.500c0 3.500 3 6.500 6.500 6.500l1-1.600-2.200-1.100-.9.900c-1.100-.5-2-1.400-2.500-2.500l.9-.9L10.700 7.500z"/>', pdf: '<path d="M12 4v11M7.500 10.500L12 15l4.500-4.500M5 20h14"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  heart: '<path d="M12 20.500C5 15.500 3 12 3 8.700 3 6 5 4 7.500 4 9.500 4 11.200 5.200 12 7c.8-1.800 2.500-3 4.500-3C19 4 21 6 21 8.700c0 3.300-2 6.800-9 11.800z"/>', talk: '<path d="M4 5h16v11h-8l-5 4v-4H4zM8 9h8M8 12h5"/>', tag: '<path d="M4 4h8l8 8-8 8-8-8zM8 8h.1"/>', cal: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/>',
   up: '<path d="M12 19V5M5 12l7-7 7 7"/>', layers: '<path d="M12 3l9 5-9 5-9-5zM3 12.500l9 5 9-5M3 16.500l9 5 9-5"/>'
 };
 module.exports = (n, s = 22) => `<svg class="i" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
