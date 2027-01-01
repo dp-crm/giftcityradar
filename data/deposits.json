@@ -10,7 +10,7 @@
 {"bank":"IDBI Bank","asOn":"","read":"2026-12-29","source":"https://www.idbi.bank.in/ibu/interest-rates.aspx","rates":[[4],[4.55,4.95],[5.5],[5.3],[5.55],[5.5,5.85],[5.25],[5.2]]},
 {"bank":"IDFC First Bank","asOn":"2026-10-01","read":"","source":"https://www.idfcfirst.bank.in/content/dam/idfcfirstbank/interest-rate/interest-rates-on-gift-city-deposits-wef-01-October-2026.pdf","rates":[[3.75],[4,4.25],[4.5],[4.75],[4.75],[5.25],[5.5],[5.5]]},
 {"bank":"Indian Bank","asOn":"2026-11-02","read":"","source":"https://indianbank.bank.in/documents/d/guest/ibu-deposit-rates-sept2026","rates":[[3.65,3.8],[4,4.2],[4.4],[4.65],[5],[4.65],[4.65],[]]},
-{"bank":"Kotak Mahindra Bank","asOn":"2026-10-29","read":"","source":"https://www.kotak.bank.in/en/personal-banking/gift/deposit-rates-gift-City.html","rates":[[3.75],[3.75,4.15],[4.6,4.75],[4.8],[3.25,5],[5.25],[5],[4.5,4.85]]},
+{"bank":"Kotak Mahindra Bank","asOn":"2026-12-24","read":"","source":"https://www.kotak.bank.in/en/personal-banking/gift/deposit-rates-gift-City.html","rates":[[3.85],[4.05,4.4],[4.9,5],[5],[3.6,5.05],[5.25],[5],[4.5,4.85]]},
 {"bank":"Punjab National Bank","asOn":"2026-10-01","read":"","source":"https://www.pnb.bank.in/pnb-giftcity-InterestRate.aspx","rates":[[3.5],[3.65],[4.2],[4.65],[4.9],[],[],[]]},
-{"bank":"RBL Bank","asOn":"2026-09-01","read":"","source":"https://www.rbl.bank.in/gift-city","rates":[[3.25],[3.6],[4],[4.05],[4.05],[4.25],[4],[4]]}
+{"bank":"RBL Bank","asOn":"2026-12-29","read":"","source":"https://www.rbl.bank.in/gift-city","rates":[[3.5],[4.05],[4.5,4.6],[5.05],[5.15],[5.25],[5],[4.75,4.8]]}
 ]
